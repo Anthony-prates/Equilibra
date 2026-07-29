@@ -19,8 +19,8 @@ public class Usuario {
         return dao.inserir(this);
     }
 
-    public boolean login() {
-        return false;
+    public static Usuario login(String login, String senha) {
+        return new UsuarioDAO().autenticar(login, senha);
     }
 
     public int getId() {

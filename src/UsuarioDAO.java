@@ -29,6 +29,24 @@ public class UsuarioDAO {
         return true;
     }
 
+    public Usuario autenticar(String login, String senha) {
+        if (login == null || senha == null || login.trim().isEmpty() || senha.isEmpty()) {
+            return null;
+        }
+
+        String loginBusca = login.trim();
+
+        for (Usuario u : usuarios) {
+            boolean loginValido = u.getNome().equalsIgnoreCase(loginBusca)
+                    || u.getEmail().equalsIgnoreCase(loginBusca);
+            if (loginValido && u.getSenha().equals(senha)) {
+                return u;
+            }
+        }
+
+        return null;
+    }
+
     private boolean validarCampos(Usuario usuario) {
         return usuario != null
                 && usuario.getNome() != null && !usuario.getNome().trim().isEmpty()
