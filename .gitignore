@@ -1,3 +1,4 @@
 config/database.properties
 build/
 nbproject/private/
+.cursor/
