@@ -1,6 +1,5 @@
 package equilibra.ui.login;
 
-import equilibra.model.Usuario;
 import equilibra.service.AuthService;
 import equilibra.ui.styles.UIStyles;
 
@@ -197,11 +196,9 @@ public class cadastroUsuarioVIEW extends javax.swing.JFrame {
         }
 
         try {
-            Usuario usuario = authService.cadastrar(nome, email, senha);
+            authService.cadastrar(nome, email, senha);
             javax.swing.JOptionPane.showMessageDialog(this,
-                    "Usuário cadastrado com sucesso!\nID: " + usuario.getId()
-                    + "\nNome: " + usuario.getNome()
-                    + "\nE-mail: " + usuario.getEmail(),
+                    "Usuário cadastrado com sucesso!",
                     "Sucesso",
                     javax.swing.JOptionPane.INFORMATION_MESSAGE);
             voltarParaLogin();

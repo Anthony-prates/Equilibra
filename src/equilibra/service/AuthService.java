@@ -7,13 +7,11 @@ import equilibra.session.SessaoUsuario;
 public class AuthService {
 
     private final UsuarioDAO usuarioDAO = new UsuarioDAO();
-    private final DadosIniciaisService dadosIniciaisService = new DadosIniciaisService();
 
     public Usuario login(String login, String senha) {
         Usuario usuario = usuarioDAO.autenticar(login, senha);
         if (usuario != null) {
             SessaoUsuario.iniciarSessao(usuario);
-            dadosIniciaisService.carregarMockSeNecessario(usuario);
         }
         return usuario;
     }

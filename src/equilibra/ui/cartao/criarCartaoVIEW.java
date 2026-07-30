@@ -1,5 +1,6 @@
 package equilibra.ui.cartao;
 
+import equilibra.model.Cartao;
 import equilibra.service.CartaoService;
 import equilibra.ui.styles.UIStyles;
 
@@ -7,11 +8,29 @@ public class criarCartaoVIEW extends javax.swing.JFrame {
 
     private final cartoesVIEW telaCartoes;
     private final CartaoService cartaoService = new CartaoService();
+    private final Cartao cartaoEdicao;
 
-    public criarCartaoVIEW(cartoesVIEW telaCartoes) {
+    public criarCartaoVIEW(cartoesVIEW telaCartoes, Cartao cartaoEdicao) {
         this.telaCartoes = telaCartoes;
+        this.cartaoEdicao = cartaoEdicao;
         initComponents();
         UIStyles.configurarJanela(this);
+
+        if (cartaoEdicao != null) {
+            setTitle("Equilibra - Editar Cartão");
+            lblSubtitulo.setText("Editar cartão");
+            btnCadastrar.setText("Salvar");
+            txtNome.setText(cartaoEdicao.getNome());
+            txtTipo.setText(cartaoEdicao.getTipo());
+            txtLimite.setText(String.valueOf(cartaoEdicao.getLimite()));
+            txtVencimentoFatura.setText(String.valueOf(cartaoEdicao.getVencimentoFatura()));
+            txtMelhorDiaCompra.setText(String.valueOf(cartaoEdicao.getMelhorDiaCompra()));
+            UIStyles.aplicarCorPlaceholder(txtNome, false);
+            UIStyles.aplicarCorPlaceholder(txtTipo, false);
+            UIStyles.aplicarCorPlaceholder(txtLimite, false);
+            UIStyles.aplicarCorPlaceholder(txtVencimentoFatura, false);
+            UIStyles.aplicarCorPlaceholder(txtMelhorDiaCompra, false);
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -177,7 +196,16 @@ public class criarCartaoVIEW extends javax.swing.JFrame {
         }
 
         try {
-            cartaoService.criar(nome, tipo, limite, vencimento, melhorDia);
+            if (cartaoEdicao != null) {
+                cartaoEdicao.setNome(nome);
+                cartaoEdicao.setTipo(tipo);
+                cartaoEdicao.setLimite(limite);
+                cartaoEdicao.setVencimentoFatura(vencimento);
+                cartaoEdicao.setMelhorDiaCompra(melhorDia);
+                cartaoService.atualizar(cartaoEdicao);
+            } else {
+                cartaoService.criar(nome, tipo, limite, vencimento, melhorDia);
+            }
             if (telaCartoes != null) {
                 telaCartoes.carregarTabela();
             }
@@ -187,6 +215,11 @@ public class criarCartaoVIEW extends javax.swing.JFrame {
                     ex.getMessage(),
                     "Aviso",
                     javax.swing.JOptionPane.WARNING_MESSAGE);
+        } catch (RuntimeException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    ex.getMessage(),
+                    "Erro",
+                    javax.swing.JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
