@@ -39,6 +39,7 @@ public class carteiraVIEW extends javax.swing.JFrame {
         };
         tblCarteiras.setModel(modeloTabela);
         UIStyles.estilizarTabela(tblCarteiras);
+        UIStyles.estilizarScrollPane(scrollCarteiras);
     }
 
     @SuppressWarnings("unchecked")
@@ -91,19 +92,19 @@ public class carteiraVIEW extends javax.swing.JFrame {
                 .addComponent(lblTitulo)
                 .addGap(37, 37, 37))
             .addGroup(layout.createSequentialGroup()
-                .addGap(589, 589, 589)
+                .addGap(0, 0, Short.MAX_VALUE)
                 .addComponent(lblSubtitulo)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(0, 0, Short.MAX_VALUE))
             .addGroup(layout.createSequentialGroup()
-                .addGap(416, 416, 416)
+                .addGap(0, 0, Short.MAX_VALUE)
                 .addComponent(scrollCarteiras, javax.swing.GroupLayout.PREFERRED_SIZE, 534, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(0, 0, Short.MAX_VALUE))
             .addGroup(layout.createSequentialGroup()
-                .addGap(571, 571, 571)
+                .addGap(0, 0, Short.MAX_VALUE)
                 .addComponent(btnAcessarCarteira, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(44, 44, 44)
                 .addComponent(btnCriarCarteira, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)

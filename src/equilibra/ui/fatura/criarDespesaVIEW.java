@@ -45,9 +45,10 @@ public class criarDespesaVIEW extends javax.swing.JFrame {
         cmbCategoria.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] {
             "Compra", "Moradia", "Alimentação", "Transporte", "Lazer"
         }));
-        cmbCategoria.setPreferredSize(new java.awt.Dimension(555, 50));
+        UIStyles.estilizarCampo(cmbCategoria);
 
         chkDespesaParcelada.setText("Despesa parcelada");
+        UIStyles.estilizarCheckbox(chkDespesaParcelada);
         chkDespesaParcelada.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 chkDespesaParceladaActionPerformed(evt);
@@ -55,8 +56,10 @@ public class criarDespesaVIEW extends javax.swing.JFrame {
         });
 
         lblQuantidadeParcelas.setText("Quantidade de parcelas");
+        UIStyles.estilizarRotulo(lblQuantidadeParcelas);
 
         txtQuantidadeParcelas.setText("0");
+        UIStyles.estilizarCampoPequeno(txtQuantidadeParcelas);
         txtQuantidadeParcelas.setPreferredSize(new java.awt.Dimension(44, 50));
 
         btnGerarDespesa.setText("Gerar despesa");
@@ -77,6 +80,19 @@ public class criarDespesaVIEW extends javax.swing.JFrame {
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
+
+        javax.swing.GroupLayout.SequentialGroup parcelasRowH = layout.createSequentialGroup()
+                .addComponent(chkDespesaParcelada)
+                .addGap(72)
+                .addComponent(lblQuantidadeParcelas)
+                .addGap(25)
+                .addComponent(txtQuantidadeParcelas, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE);
+
+        javax.swing.GroupLayout.ParallelGroup parcelasRowV = layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                .addComponent(chkDespesaParcelada)
+                .addComponent(lblQuantidadeParcelas)
+                .addComponent(txtQuantidadeParcelas, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE);
+
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
@@ -84,30 +100,23 @@ public class criarDespesaVIEW extends javax.swing.JFrame {
                 .addComponent(lblTitulo)
                 .addGap(37, 37, 37))
             .addGroup(layout.createSequentialGroup()
-                .addGap(472, 472, 472)
+                .addGap(0, 0, Short.MAX_VALUE)
                 .addComponent(lblSubtitulo)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(0, 0, Short.MAX_VALUE))
             .addGroup(layout.createSequentialGroup()
-                .addGap(405, 405, 405)
+                .addGap(0, 0, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(txtDescricao, javax.swing.GroupLayout.DEFAULT_SIZE, 555, Short.MAX_VALUE)
                     .addComponent(txtValor)
-                    .addComponent(cmbCategoria, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(cmbCategoria)
+                    .addGroup(parcelasRowH))
+                .addGap(0, 0, Short.MAX_VALUE))
             .addGroup(layout.createSequentialGroup()
-                .addGap(447, 447, 447)
-                .addComponent(chkDespesaParcelada)
-                .addGap(137, 137, 137)
-                .addComponent(lblQuantidadeParcelas)
-                .addGap(25, 25, 25)
-                .addComponent(txtQuantidadeParcelas, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addGroup(layout.createSequentialGroup()
-                .addGap(565, 565, 565)
+                .addGap(0, 0, Short.MAX_VALUE)
                 .addComponent(btnGerarDespesa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(30, 30, 30)
                 .addComponent(btnVoltar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -123,10 +132,7 @@ public class criarDespesaVIEW extends javax.swing.JFrame {
                 .addGap(14, 14, 14)
                 .addComponent(cmbCategoria, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(27, 27, 27)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(chkDespesaParcelada)
-                    .addComponent(lblQuantidadeParcelas)
-                    .addComponent(txtQuantidadeParcelas, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(parcelasRowV)
                 .addGap(91, 91, 91)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnGerarDespesa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -140,18 +146,21 @@ public class criarDespesaVIEW extends javax.swing.JFrame {
     private void configurarCampo(javax.swing.JTextField campo, String placeholder) {
         campo.setText(placeholder);
         UIStyles.estilizarCampo(campo);
+        UIStyles.aplicarCorPlaceholder(campo, true);
         campo.addFocusListener(new java.awt.event.FocusAdapter() {
             @Override
             public void focusGained(java.awt.event.FocusEvent evt) {
                 if (placeholder.equals(campo.getText())) {
                     campo.setText("");
                 }
+                UIStyles.aplicarCorPlaceholder(campo, false);
             }
 
             @Override
             public void focusLost(java.awt.event.FocusEvent evt) {
                 if (campo.getText().trim().isEmpty()) {
                     campo.setText(placeholder);
+                    UIStyles.aplicarCorPlaceholder(campo, true);
                 }
             }
         });

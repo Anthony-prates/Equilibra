@@ -12,6 +12,7 @@ public class criarCarteiraVIEW extends javax.swing.JFrame {
         this.telaCarteira = telaCarteira;
         initComponents();
         UIStyles.configurarJanela(this);
+        UIStyles.aplicarCorPlaceholder(txtNomeCarteira, true);
     }
 
     @SuppressWarnings("unchecked")
@@ -105,11 +106,13 @@ public class criarCarteiraVIEW extends javax.swing.JFrame {
         if ("Nome carteira".equals(txtNomeCarteira.getText())) {
             txtNomeCarteira.setText("");
         }
+        UIStyles.aplicarCorPlaceholder(txtNomeCarteira, false);
     }//GEN-LAST:event_txtNomeCarteiraFocusGained
 
     private void txtNomeCarteiraFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtNomeCarteiraFocusLost
         if (txtNomeCarteira.getText().trim().isEmpty()) {
             txtNomeCarteira.setText("Nome carteira");
+            UIStyles.aplicarCorPlaceholder(txtNomeCarteira, true);
         }
     }//GEN-LAST:event_txtNomeCarteiraFocusLost
 

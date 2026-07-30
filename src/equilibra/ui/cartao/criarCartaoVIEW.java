@@ -116,18 +116,21 @@ public class criarCartaoVIEW extends javax.swing.JFrame {
     private void configurarCampo(javax.swing.JTextField campo, String placeholder) {
         campo.setText(placeholder);
         UIStyles.estilizarCampo(campo);
+        UIStyles.aplicarCorPlaceholder(campo, true);
         campo.addFocusListener(new java.awt.event.FocusAdapter() {
             @Override
             public void focusGained(java.awt.event.FocusEvent evt) {
                 if (placeholder.equals(campo.getText())) {
                     campo.setText("");
                 }
+                UIStyles.aplicarCorPlaceholder(campo, false);
             }
 
             @Override
             public void focusLost(java.awt.event.FocusEvent evt) {
                 if (campo.getText().trim().isEmpty()) {
                     campo.setText(placeholder);
+                    UIStyles.aplicarCorPlaceholder(campo, true);
                 }
             }
         });

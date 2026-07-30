@@ -75,6 +75,13 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
         };
         tblDespesas.setModel(modeloTabela);
         UIStyles.estilizarTabela(tblDespesas);
+
+        tblDespesas.getColumnModel().getColumn(0).setPreferredWidth(180);
+        tblDespesas.getColumnModel().getColumn(1).setPreferredWidth(120);
+        tblDespesas.getColumnModel().getColumn(2).setPreferredWidth(120);
+        tblDespesas.getColumnModel().getColumn(3).setPreferredWidth(80);
+        tblDespesas.getColumnModel().getColumn(4).setPreferredWidth(120);
+        tblDespesas.getColumnModel().getColumn(5).setPreferredWidth(120);
     }
 
     @SuppressWarnings("unchecked")
@@ -109,22 +116,33 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
         UIStyles.estilizarSubtitulo(lblSubtitulo);
 
         lblLimiteCartao.setText("Limite Cartão");
+        UIStyles.estilizarRotuloResumo(lblLimiteCartao, 155);
         lblValorLimiteCartao.setText("R$ 0,00");
+        UIStyles.estilizarValorResumo(lblValorLimiteCartao, 178, 32);
 
         lblLimiteDisponivel.setText("Limite Disponível");
+        UIStyles.estilizarRotuloResumo(lblLimiteDisponivel, 155);
         lblValorLimiteDisponivel.setText("R$ 0,00");
+        UIStyles.estilizarValorResumo(lblValorLimiteDisponivel, 178, 32);
 
         lblLimiteUtilizado.setText("Limite Utilizado");
+        UIStyles.estilizarRotuloResumo(lblLimiteUtilizado, 155);
         lblValorLimiteUtilizado.setText("R$ 0,00");
+        UIStyles.estilizarValorResumo(lblValorLimiteUtilizado, 178, 32);
 
         lblVencimento.setText("Vencimento");
+        UIStyles.estilizarRotuloResumo(lblVencimento, 100);
         lblValorVencimento.setText("00");
+        UIStyles.estilizarValorResumo(lblValorVencimento, 50, 32);
 
         lblMelhorDia.setText("Melhor dia");
+        UIStyles.estilizarRotuloResumo(lblMelhorDia, 100);
         lblValorMelhorDia.setText("00");
+        UIStyles.estilizarValorResumo(lblValorMelhorDia, 50, 32);
 
         txtBuscar.setText("Buscar Por ....");
-        txtBuscar.setPreferredSize(new java.awt.Dimension(178, 32));
+        UIStyles.estilizarCampoBusca(txtBuscar);
+        UIStyles.aplicarCorPlaceholder(txtBuscar, true);
         txtBuscar.addFocusListener(new java.awt.event.FocusAdapter() {
             public void focusGained(java.awt.event.FocusEvent evt) {
                 txtBuscarFocusGained(evt);
@@ -135,6 +153,7 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
         });
 
         btnBuscar.setText("Buscar");
+        UIStyles.estilizarBotaoCompacto(btnBuscar);
         btnBuscar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnBuscarActionPerformed(evt);
@@ -146,10 +165,10 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
             new String [] {"Descrição Despesa", "Valor", "Valor Parcela", "Parcelas", "Categoria", "Data"}
         ));
         scrollDespesas.setViewportView(tblDespesas);
+        UIStyles.estilizarScrollPane(scrollDespesas);
 
         btnRegistrarDespesa.setText("Registrar Despesa");
         UIStyles.estilizarBotaoPrimario(btnRegistrarDespesa);
-        btnRegistrarDespesa.setPreferredSize(new java.awt.Dimension(162, 42));
         btnRegistrarDespesa.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnRegistrarDespesaActionPerformed(evt);
@@ -166,6 +185,105 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
+
+        javax.swing.GroupLayout.SequentialGroup buscaRowH = layout.createSequentialGroup()
+                .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(6)
+                .addComponent(btnBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE);
+
+        javax.swing.GroupLayout.ParallelGroup buscaRowV = layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE);
+
+        javax.swing.GroupLayout.SequentialGroup limiteCartaoH = layout.createSequentialGroup()
+                .addComponent(lblLimiteCartao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(8)
+                .addComponent(lblValorLimiteCartao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE);
+
+        javax.swing.GroupLayout.ParallelGroup limiteCartaoV = layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                .addComponent(lblLimiteCartao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblValorLimiteCartao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE);
+
+        javax.swing.GroupLayout.SequentialGroup limiteDisponivelH = layout.createSequentialGroup()
+                .addComponent(lblLimiteDisponivel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(8)
+                .addComponent(lblValorLimiteDisponivel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE);
+
+        javax.swing.GroupLayout.ParallelGroup limiteDisponivelV = layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                .addComponent(lblLimiteDisponivel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblValorLimiteDisponivel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE);
+
+        javax.swing.GroupLayout.SequentialGroup limiteUtilizadoH = layout.createSequentialGroup()
+                .addComponent(lblLimiteUtilizado, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(8)
+                .addComponent(lblValorLimiteUtilizado, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE);
+
+        javax.swing.GroupLayout.ParallelGroup limiteUtilizadoV = layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                .addComponent(lblLimiteUtilizado, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblValorLimiteUtilizado, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE);
+
+        javax.swing.GroupLayout.ParallelGroup limitesColH = layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(limiteCartaoH)
+                .addGroup(limiteDisponivelH)
+                .addGroup(limiteUtilizadoH);
+
+        javax.swing.GroupLayout.SequentialGroup limitesColV = layout.createSequentialGroup()
+                .addGroup(limiteCartaoV)
+                .addGap(7)
+                .addGroup(limiteDisponivelV)
+                .addGap(8)
+                .addGroup(limiteUtilizadoV);
+
+        javax.swing.GroupLayout.SequentialGroup vencimentoH = layout.createSequentialGroup()
+                .addComponent(lblVencimento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(8)
+                .addComponent(lblValorVencimento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE);
+
+        javax.swing.GroupLayout.ParallelGroup vencimentoV = layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                .addComponent(lblVencimento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblValorVencimento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE);
+
+        javax.swing.GroupLayout.SequentialGroup melhorDiaH = layout.createSequentialGroup()
+                .addComponent(lblMelhorDia, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(8)
+                .addComponent(lblValorMelhorDia, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE);
+
+        javax.swing.GroupLayout.ParallelGroup melhorDiaV = layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                .addComponent(lblMelhorDia, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblValorMelhorDia, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE);
+
+        javax.swing.GroupLayout.ParallelGroup datasColH = layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(vencimentoH)
+                .addGroup(melhorDiaH);
+
+        javax.swing.GroupLayout.SequentialGroup datasColV = layout.createSequentialGroup()
+                .addGroup(vencimentoV)
+                .addGap(7)
+                .addGroup(melhorDiaV)
+                .addGap(8)
+                .addGap(32);
+
+        javax.swing.GroupLayout.SequentialGroup topBarH = layout.createSequentialGroup()
+                .addGroup(buscaRowH)
+                .addGap(40)
+                .addGroup(limitesColH)
+                .addGap(40)
+                .addGroup(datasColH);
+
+        javax.swing.GroupLayout.ParallelGroup topBarV = layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                .addGroup(buscaRowV)
+                .addGroup(limitesColV)
+                .addGroup(datasColV);
+
+        javax.swing.GroupLayout.SequentialGroup botoesRowH = layout.createSequentialGroup()
+                .addComponent(btnRegistrarDespesa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(21, 21, 21)
+                .addComponent(btnVoltar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE);
+
+        javax.swing.GroupLayout.ParallelGroup botoesRowV = layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(btnRegistrarDespesa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnVoltar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE);
+
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
@@ -173,49 +291,21 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
                 .addComponent(lblTitulo)
                 .addGap(37, 37, 37))
             .addGroup(layout.createSequentialGroup()
-                .addGap(608, 608, 608)
+                .addGap(0, 0, Short.MAX_VALUE)
                 .addComponent(lblSubtitulo)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(0, 0, Short.MAX_VALUE))
             .addGroup(layout.createSequentialGroup()
-                .addGap(295, 295, 295)
-                .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 178, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(6, 6, 6)
-                .addComponent(btnBuscar)
-                .addGap(57, 57, 57)
-                .addComponent(lblLimiteCartao)
-                .addGap(18, 18, 18)
-                .addComponent(lblValorLimiteCartao)
-                .addGap(40, 40, 40)
-                .addComponent(lblVencimento)
-                .addGap(18, 18, 18)
-                .addComponent(lblValorVencimento)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addGroup(topBarH)
+                .addGap(0, 0, Short.MAX_VALUE))
             .addGroup(layout.createSequentialGroup()
-                .addGap(652, 652, 652)
-                .addComponent(lblLimiteDisponivel)
-                .addGap(18, 18, 18)
-                .addComponent(lblValorLimiteDisponivel)
-                .addGap(40, 40, 40)
-                .addComponent(lblMelhorDia)
-                .addGap(18, 18, 18)
-                .addComponent(lblValorMelhorDia)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addGroup(layout.createSequentialGroup()
-                .addGap(652, 652, 652)
-                .addComponent(lblLimiteUtilizado)
-                .addGap(18, 18, 18)
-                .addComponent(lblValorLimiteUtilizado)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addGroup(layout.createSequentialGroup()
-                .addGap(289, 289, 289)
+                .addGap(0, 0, Short.MAX_VALUE)
                 .addComponent(scrollDespesas, javax.swing.GroupLayout.PREFERRED_SIZE, 861, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(0, 0, Short.MAX_VALUE))
             .addGroup(layout.createSequentialGroup()
-                .addGap(537, 537, 537)
-                .addComponent(btnRegistrarDespesa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(21, 21, 21)
-                .addComponent(btnVoltar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addGroup(botoesRowH)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -224,30 +314,12 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
                 .addComponent(lblTitulo)
                 .addGap(15, 15, 15)
                 .addComponent(lblSubtitulo)
-                .addGap(86, 86, 86)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnBuscar)
-                    .addComponent(lblLimiteCartao)
-                    .addComponent(lblValorLimiteCartao)
-                    .addComponent(lblVencimento)
-                    .addComponent(lblValorVencimento))
-                .addGap(7, 7, 7)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblLimiteDisponivel)
-                    .addComponent(lblValorLimiteDisponivel)
-                    .addComponent(lblMelhorDia)
-                    .addComponent(lblValorMelhorDia))
-                .addGap(8, 8, 8)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblLimiteUtilizado)
-                    .addComponent(lblValorLimiteUtilizado))
+                .addGap(40, 40, 40)
+                .addGroup(topBarV)
                 .addGap(18, 18, 18)
                 .addComponent(scrollDespesas, javax.swing.GroupLayout.PREFERRED_SIZE, 280, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(30, 30, 30)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnRegistrarDespesa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnVoltar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(botoesRowV)
                 .addContainerGap(180, Short.MAX_VALUE))
         );
 
@@ -258,11 +330,13 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
         if ("Buscar Por ....".equals(txtBuscar.getText())) {
             txtBuscar.setText("");
         }
+        UIStyles.aplicarCorPlaceholder(txtBuscar, false);
     }//GEN-LAST:event_txtBuscarFocusGained
 
     private void txtBuscarFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtBuscarFocusLost
         if (txtBuscar.getText().trim().isEmpty()) {
             txtBuscar.setText("Buscar Por ....");
+            UIStyles.aplicarCorPlaceholder(txtBuscar, true);
         }
     }//GEN-LAST:event_txtBuscarFocusLost
 

@@ -45,6 +45,7 @@ public class cartoesVIEW extends javax.swing.JFrame {
         };
         tblCartoes.setModel(modeloTabela);
         UIStyles.estilizarTabela(tblCartoes);
+        UIStyles.estilizarScrollPane(scrollCartoes);
     }
 
     @SuppressWarnings("unchecked")
@@ -97,19 +98,19 @@ public class cartoesVIEW extends javax.swing.JFrame {
                 .addComponent(lblTitulo)
                 .addGap(37, 37, 37))
             .addGroup(layout.createSequentialGroup()
-                .addGap(594, 594, 594)
+                .addGap(0, 0, Short.MAX_VALUE)
                 .addComponent(lblSubtitulo)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(0, 0, Short.MAX_VALUE))
             .addGroup(layout.createSequentialGroup()
-                .addGap(416, 416, 416)
+                .addGap(0, 0, Short.MAX_VALUE)
                 .addComponent(scrollCartoes, javax.swing.GroupLayout.PREFERRED_SIZE, 534, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(0, 0, Short.MAX_VALUE))
             .addGroup(layout.createSequentialGroup()
-                .addGap(542, 542, 542)
+                .addGap(0, 0, Short.MAX_VALUE)
                 .addComponent(btnAcessarCartao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(33, 33, 33)
+                .addGap(44, 44, 44)
                 .addComponent(btnCriarCartao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -144,8 +145,9 @@ public class cartoesVIEW extends javax.swing.JFrame {
         Cartao cartao = cartoes.get(linha);
         SessaoUsuario.setCartaoSelecionado(cartao);
 
-        this.setVisible(false);
-        new historicoFinanceiroVIEW(this).setVisible(true);
+        historicoFinanceiroVIEW telaFatura = new historicoFinanceiroVIEW(this);
+        setVisible(false);
+        telaFatura.setVisible(true);
     }//GEN-LAST:event_btnAcessarCartaoActionPerformed
 
     private void btnCriarCartaoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCriarCartaoActionPerformed

@@ -13,6 +13,9 @@ public class cadastroUsuarioVIEW extends javax.swing.JFrame {
         this.telaLogin = telaLogin;
         initComponents();
         UIStyles.configurarJanela(this);
+        UIStyles.aplicarCorPlaceholder(txtNome, true);
+        UIStyles.aplicarCorPlaceholder(txtEmail, true);
+        UIStyles.aplicarCorPlaceholder(txtSenha, true);
     }
 
     @SuppressWarnings("unchecked")
@@ -138,11 +141,13 @@ public class cadastroUsuarioVIEW extends javax.swing.JFrame {
         if ("Nome".equals(txtNome.getText())) {
             txtNome.setText("");
         }
+        UIStyles.aplicarCorPlaceholder(txtNome, false);
     }//GEN-LAST:event_txtNomeFocusGained
 
     private void txtNomeFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtNomeFocusLost
         if (txtNome.getText().trim().isEmpty()) {
             txtNome.setText("Nome");
+            UIStyles.aplicarCorPlaceholder(txtNome, true);
         }
     }//GEN-LAST:event_txtNomeFocusLost
 
@@ -150,11 +155,13 @@ public class cadastroUsuarioVIEW extends javax.swing.JFrame {
         if ("E-mail".equals(txtEmail.getText())) {
             txtEmail.setText("");
         }
-    }//GEN-LAST:event_txtEmailFocusLost
+        UIStyles.aplicarCorPlaceholder(txtEmail, false);
+    }//GEN-LAST:event_txtEmailFocusGained
 
     private void txtEmailFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtEmailFocusLost
         if (txtEmail.getText().trim().isEmpty()) {
             txtEmail.setText("E-mail");
+            UIStyles.aplicarCorPlaceholder(txtEmail, true);
         }
     }//GEN-LAST:event_txtEmailFocusLost
 
@@ -163,12 +170,14 @@ public class cadastroUsuarioVIEW extends javax.swing.JFrame {
             txtSenha.setText("");
             txtSenha.setEchoChar('*');
         }
+        UIStyles.aplicarCorPlaceholder(txtSenha, false);
     }//GEN-LAST:event_txtSenhaFocusGained
 
     private void txtSenhaFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtSenhaFocusLost
         if (txtSenha.getPassword().length == 0) {
             txtSenha.setEchoChar((char) 0);
             txtSenha.setText("Senha");
+            UIStyles.aplicarCorPlaceholder(txtSenha, true);
         }
     }//GEN-LAST:event_txtSenhaFocusLost
 

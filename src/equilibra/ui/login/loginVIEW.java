@@ -12,6 +12,8 @@ public class loginVIEW extends javax.swing.JFrame {
     public loginVIEW() {
         initComponents();
         UIStyles.configurarJanela(this);
+        UIStyles.aplicarCorPlaceholder(txtLogin, true);
+        UIStyles.aplicarCorPlaceholder(txtSenha, true);
     }
 
     @SuppressWarnings("unchecked")
@@ -61,7 +63,7 @@ public class loginVIEW extends javax.swing.JFrame {
         });
 
         btnEntrar.setText("Entrar");
-        UIStyles.estilizarBotaoPrimario(btnEntrar);
+        UIStyles.estilizarBotaoVerde(btnEntrar);
         btnEntrar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnEntrarActionPerformed(evt);
@@ -132,11 +134,13 @@ public class loginVIEW extends javax.swing.JFrame {
         if ("Nome ou E-mail:".equals(txtLogin.getText())) {
             txtLogin.setText("");
         }
+        UIStyles.aplicarCorPlaceholder(txtLogin, false);
     }//GEN-LAST:event_txtLoginFocusGained
 
     private void txtLoginFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtLoginFocusLost
         if (txtLogin.getText().trim().isEmpty()) {
             txtLogin.setText("Nome ou E-mail:");
+            UIStyles.aplicarCorPlaceholder(txtLogin, true);
         }
     }//GEN-LAST:event_txtLoginFocusLost
 
@@ -145,12 +149,14 @@ public class loginVIEW extends javax.swing.JFrame {
             txtSenha.setText("");
             txtSenha.setEchoChar('*');
         }
+        UIStyles.aplicarCorPlaceholder(txtSenha, false);
     }//GEN-LAST:event_txtSenhaFocusGained
 
     private void txtSenhaFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtSenhaFocusLost
         if (txtSenha.getPassword().length == 0) {
             txtSenha.setEchoChar((char) 0);
             txtSenha.setText("Senha");
+            UIStyles.aplicarCorPlaceholder(txtSenha, true);
         }
     }//GEN-LAST:event_txtSenhaFocusLost
 
@@ -185,8 +191,10 @@ public class loginVIEW extends javax.swing.JFrame {
 
     public void exibirNovamente() {
         txtLogin.setText("Nome ou E-mail:");
+        UIStyles.aplicarCorPlaceholder(txtLogin, true);
         txtSenha.setEchoChar((char) 0);
         txtSenha.setText("Senha");
+        UIStyles.aplicarCorPlaceholder(txtSenha, true);
         setVisible(true);
     }
 
