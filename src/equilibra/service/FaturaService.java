@@ -74,4 +74,36 @@ public class FaturaService {
         despesaDAO.inserir(cartao, despesa);
         return despesa;
     }
+
+    public void atualizarDespesa(DespesaFatura despesa, String descricao, double valor,
+                                 String categoria, boolean parcelada, int parcelas) {
+        if (despesa == null) {
+            throw new IllegalArgumentException("Despesa inválida.");
+        }
+        if (descricao == null || descricao.trim().isEmpty()) {
+            throw new IllegalArgumentException("Preencha a descrição.");
+        }
+        if (valor <= 0) {
+            throw new IllegalArgumentException("Valor deve ser maior que zero.");
+        }
+        if (categoria == null || categoria.trim().isEmpty()) {
+            throw new IllegalArgumentException("Selecione uma categoria.");
+        }
+
+        int qtdParcelas = parcelada ? parcelas : 1;
+        if (parcelada && qtdParcelas <= 0) {
+            throw new IllegalArgumentException("Quantidade de parcelas inválida.");
+        }
+
+        despesa.setDescricao(descricao.trim());
+        despesa.setValor(valor);
+        despesa.setValorParcela(valor / qtdParcelas);
+        despesa.setParcelas(qtdParcelas);
+        despesa.setCategoria(categoria);
+        despesaDAO.atualizar(despesa);
+    }
+
+    public void removerDespesa(int id) {
+        despesaDAO.remover(id);
+    }
 }

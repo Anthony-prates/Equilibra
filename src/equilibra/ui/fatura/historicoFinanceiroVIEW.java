@@ -7,6 +7,7 @@ import equilibra.session.SessaoUsuario;
 import equilibra.ui.cartao.cartoesVIEW;
 import equilibra.ui.styles.UIStyles;
 import equilibra.util.MoedaUtil;
+import java.util.ArrayList;
 import java.util.List;
 import javax.swing.table.DefaultTableModel;
 
@@ -15,6 +16,7 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
     private final cartoesVIEW telaCartoes;
     private final FaturaService faturaService = new FaturaService();
     private DefaultTableModel modeloTabela;
+    private List<DespesaFatura> despesas = new ArrayList<>();
 
     public historicoFinanceiroVIEW(cartoesVIEW telaCartoes) {
         this.telaCartoes = telaCartoes;
@@ -37,8 +39,9 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
             filtro = "";
         }
 
-        List<DespesaFatura> despesas = faturaService.buscar(
+        List<DespesaFatura> resultado = faturaService.buscar(
                 SessaoUsuario.getCartaoSelecionado(), filtro);
+        despesas = resultado;
 
         for (DespesaFatura despesa : despesas) {
             modeloTabela.addRow(new Object[]{
@@ -84,6 +87,14 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
         tblDespesas.getColumnModel().getColumn(5).setPreferredWidth(120);
     }
 
+    private DespesaFatura obterDespesaSelecionada() {
+        int linha = tblDespesas.getSelectedRow();
+        if (linha < 0 || linha >= despesas.size()) {
+            return null;
+        }
+        return despesas.get(linha);
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -105,6 +116,8 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
         scrollDespesas = new javax.swing.JScrollPane();
         tblDespesas = new javax.swing.JTable();
         btnRegistrarDespesa = new javax.swing.JButton();
+        btnEditarDespesa = new javax.swing.JButton();
+        btnExcluirDespesa = new javax.swing.JButton();
         btnVoltar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
@@ -172,6 +185,22 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
         btnRegistrarDespesa.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnRegistrarDespesaActionPerformed(evt);
+            }
+        });
+
+        btnEditarDespesa.setText("Editar");
+        UIStyles.estilizarBotaoSecundario(btnEditarDespesa);
+        btnEditarDespesa.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEditarDespesaActionPerformed(evt);
+            }
+        });
+
+        btnExcluirDespesa.setText("Excluir");
+        UIStyles.estilizarBotaoSecundario(btnExcluirDespesa);
+        btnExcluirDespesa.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnExcluirDespesaActionPerformed(evt);
             }
         });
 
@@ -278,10 +307,16 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
         javax.swing.GroupLayout.SequentialGroup botoesRowH = layout.createSequentialGroup()
                 .addComponent(btnRegistrarDespesa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(21, 21, 21)
+                .addComponent(btnEditarDespesa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(21, 21, 21)
+                .addComponent(btnExcluirDespesa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(21, 21, 21)
                 .addComponent(btnVoltar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE);
 
         javax.swing.GroupLayout.ParallelGroup botoesRowV = layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                 .addComponent(btnRegistrarDespesa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnEditarDespesa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnExcluirDespesa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addComponent(btnVoltar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE);
 
         layout.setHorizontalGroup(
@@ -345,8 +380,48 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnRegistrarDespesaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarDespesaActionPerformed
-        new criarDespesaVIEW(this).setVisible(true);
+        new criarDespesaVIEW(this, null).setVisible(true);
     }//GEN-LAST:event_btnRegistrarDespesaActionPerformed
+
+    private void btnEditarDespesaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarDespesaActionPerformed
+        DespesaFatura despesa = obterDespesaSelecionada();
+        if (despesa == null) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Selecione uma despesa para editar.",
+                    "Aviso",
+                    javax.swing.JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        new criarDespesaVIEW(this, despesa).setVisible(true);
+    }//GEN-LAST:event_btnEditarDespesaActionPerformed
+
+    private void btnExcluirDespesaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExcluirDespesaActionPerformed
+        DespesaFatura despesa = obterDespesaSelecionada();
+        if (despesa == null) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Selecione uma despesa para excluir.",
+                    "Aviso",
+                    javax.swing.JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int confirmacao = javax.swing.JOptionPane.showConfirmDialog(this,
+                "Deseja excluir a despesa \"" + despesa.getDescricao() + "\"?",
+                "Confirmar exclusão",
+                javax.swing.JOptionPane.YES_NO_OPTION);
+
+        if (confirmacao == javax.swing.JOptionPane.YES_OPTION) {
+            try {
+                faturaService.removerDespesa(despesa.getId());
+                carregarTabela();
+            } catch (RuntimeException ex) {
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        ex.getMessage(),
+                        "Erro",
+                        javax.swing.JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }//GEN-LAST:event_btnExcluirDespesaActionPerformed
 
     private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoltarActionPerformed
         dispose();
@@ -362,6 +437,8 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBuscar;
+    private javax.swing.JButton btnEditarDespesa;
+    private javax.swing.JButton btnExcluirDespesa;
     private javax.swing.JButton btnRegistrarDespesa;
     private javax.swing.JButton btnVoltar;
     private javax.swing.JLabel lblLimiteCartao;

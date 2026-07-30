@@ -4,6 +4,7 @@ import equilibra.util.MoedaUtil;
 
 public class DespesaFatura {
 
+    private int id;
     private String descricao;
     private double valor;
     private double valorParcela;
@@ -22,6 +23,14 @@ public class DespesaFatura {
         this.parcelas = parcelas;
         this.categoria = categoria;
         this.data = data;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getDescricao() {

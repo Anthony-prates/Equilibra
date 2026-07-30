@@ -1,5 +1,6 @@
 package equilibra.ui.fatura;
 
+import equilibra.model.dto.DespesaFatura;
 import equilibra.service.FaturaService;
 import equilibra.session.SessaoUsuario;
 import equilibra.ui.styles.UIStyles;
@@ -8,12 +9,29 @@ public class criarDespesaVIEW extends javax.swing.JFrame {
 
     private final historicoFinanceiroVIEW telaFatura;
     private final FaturaService faturaService = new FaturaService();
+    private final DespesaFatura despesaEdicao;
 
-    public criarDespesaVIEW(historicoFinanceiroVIEW telaFatura) {
+    public criarDespesaVIEW(historicoFinanceiroVIEW telaFatura, DespesaFatura despesaEdicao) {
         this.telaFatura = telaFatura;
+        this.despesaEdicao = despesaEdicao;
         initComponents();
         UIStyles.configurarJanela(this);
         txtQuantidadeParcelas.setEnabled(false);
+
+        if (despesaEdicao != null) {
+            setTitle("Equilibra - Editar Despesa");
+            lblSubtitulo.setText("Editar despesa");
+            btnGerarDespesa.setText("Salvar");
+            txtDescricao.setText(despesaEdicao.getDescricao());
+            txtValor.setText(String.valueOf(despesaEdicao.getValor()));
+            cmbCategoria.setSelectedItem(despesaEdicao.getCategoria());
+            boolean parcelada = despesaEdicao.getParcelas() > 1;
+            chkDespesaParcelada.setSelected(parcelada);
+            txtQuantidadeParcelas.setEnabled(parcelada);
+            txtQuantidadeParcelas.setText(String.valueOf(despesaEdicao.getParcelas()));
+            UIStyles.aplicarCorPlaceholder(txtDescricao, false);
+            UIStyles.aplicarCorPlaceholder(txtValor, false);
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -208,10 +226,16 @@ public class criarDespesaVIEW extends javax.swing.JFrame {
         }
 
         try {
-            faturaService.registrarDespesa(
-                    SessaoUsuario.getCartaoSelecionado(),
-                    descricao, valor, categoria,
-                    chkDespesaParcelada.isSelected(), parcelas);
+            if (despesaEdicao != null) {
+                faturaService.atualizarDespesa(
+                        despesaEdicao, descricao, valor, categoria,
+                        chkDespesaParcelada.isSelected(), parcelas);
+            } else {
+                faturaService.registrarDespesa(
+                        SessaoUsuario.getCartaoSelecionado(),
+                        descricao, valor, categoria,
+                        chkDespesaParcelada.isSelected(), parcelas);
+            }
 
             if (telaFatura != null) {
                 telaFatura.carregarTabela();
@@ -222,6 +246,11 @@ public class criarDespesaVIEW extends javax.swing.JFrame {
                     ex.getMessage(),
                     "Aviso",
                     javax.swing.JOptionPane.WARNING_MESSAGE);
+        } catch (RuntimeException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    ex.getMessage(),
+                    "Erro",
+                    javax.swing.JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnGerarDespesaActionPerformed
 

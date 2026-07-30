@@ -1,5 +1,6 @@
 package equilibra.ui.carteira;
 
+import equilibra.model.Carteira;
 import equilibra.service.CarteiraService;
 import equilibra.ui.styles.UIStyles;
 
@@ -7,12 +8,22 @@ public class criarCarteiraVIEW extends javax.swing.JFrame {
 
     private final carteiraVIEW telaCarteira;
     private final CarteiraService carteiraService = new CarteiraService();
+    private final Carteira carteiraEdicao;
 
-    public criarCarteiraVIEW(carteiraVIEW telaCarteira) {
+    public criarCarteiraVIEW(carteiraVIEW telaCarteira, Carteira carteiraEdicao) {
         this.telaCarteira = telaCarteira;
+        this.carteiraEdicao = carteiraEdicao;
         initComponents();
         UIStyles.configurarJanela(this);
         UIStyles.aplicarCorPlaceholder(txtNomeCarteira, true);
+
+        if (carteiraEdicao != null) {
+            setTitle("Equilibra - Editar Carteira");
+            lblSubtitulo.setText("Editar carteira");
+            btnCriarCarteira.setText("Salvar");
+            txtNomeCarteira.setText(carteiraEdicao.getNome());
+            UIStyles.aplicarCorPlaceholder(txtNomeCarteira, false);
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -123,7 +134,12 @@ public class criarCarteiraVIEW extends javax.swing.JFrame {
         }
 
         try {
-            carteiraService.criar(nome);
+            if (carteiraEdicao != null) {
+                carteiraEdicao.setNome(nome);
+                carteiraService.atualizar(carteiraEdicao);
+            } else {
+                carteiraService.criar(nome);
+            }
             if (telaCarteira != null) {
                 telaCarteira.carregarTabela();
             }
@@ -133,6 +149,11 @@ public class criarCarteiraVIEW extends javax.swing.JFrame {
                     ex.getMessage(),
                     "Aviso",
                     javax.swing.JOptionPane.WARNING_MESSAGE);
+        } catch (RuntimeException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    ex.getMessage(),
+                    "Erro",
+                    javax.swing.JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnCriarCarteiraActionPerformed
 
