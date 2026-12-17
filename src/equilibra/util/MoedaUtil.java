@@ -1,11 +1,18 @@
 package equilibra.util;
 
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
+
 public class MoedaUtil {
+
+    private static final Locale LOCALE_BR = Locale.forLanguageTag("pt-BR");
 
     private MoedaUtil() {
     }
 
     public static String formatar(double valor) {
-        return String.format("R$ %,.2f", valor).replace(',', 'X').replace('.', ',').replace('X', '.');
+        DecimalFormat formato = new DecimalFormat("#,##0.00", new DecimalFormatSymbols(LOCALE_BR));
+        return "R$ " + formato.format(valor);
     }
 }
