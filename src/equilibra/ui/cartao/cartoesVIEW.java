@@ -1,6 +1,7 @@
 package equilibra.ui.cartao;
 
 import equilibra.util.MoedaUtil;
+import equilibra.config.Servicos;
 import equilibra.model.Cartao;
 import equilibra.service.CartaoService;
 import equilibra.ui.SessaoUsuario;
@@ -14,7 +15,7 @@ import javax.swing.table.DefaultTableModel;
 public class cartoesVIEW extends javax.swing.JFrame {
 
     private final carteiraVIEW telaCarteira;
-    private final CartaoService cartaoService = new CartaoService();
+    private final CartaoService cartaoService = Servicos.cartao();
     private DefaultTableModel modeloTabela;
     private List<Cartao> cartoes = new ArrayList<>();
 

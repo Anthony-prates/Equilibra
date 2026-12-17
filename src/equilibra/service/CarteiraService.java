@@ -1,21 +1,28 @@
 package equilibra.service;
 
-import equilibra.dao.CartaoDAO;
-import equilibra.dao.CarteiraDAO;
 import equilibra.model.Cartao;
 import equilibra.model.Carteira;
 import equilibra.model.Usuario;
+import equilibra.repository.CartaoRepository;
+import equilibra.repository.CarteiraRepository;
 import java.util.List;
 
 public class CarteiraService {
 
-    private final CarteiraDAO carteiraDAO = new CarteiraDAO();
-    private final CartaoDAO cartaoDAO = new CartaoDAO();
-    private final CartaoService cartaoService = new CartaoService();
+    private final CarteiraRepository carteiraRepository;
+    private final CartaoRepository cartaoRepository;
+    private final CartaoService cartaoService;
+
+    public CarteiraService(CarteiraRepository carteiraRepository, CartaoRepository cartaoRepository,
+                           CartaoService cartaoService) {
+        this.carteiraRepository = carteiraRepository;
+        this.cartaoRepository = cartaoRepository;
+        this.cartaoService = cartaoService;
+    }
 
     public List<Carteira> listarDoUsuario(Usuario usuario) {
         exigirUsuario(usuario);
-        return carteiraDAO.buscarPorUsuario(usuario.getId());
+        return carteiraRepository.buscarPorUsuario(usuario.getId());
     }
 
     public Carteira criar(Usuario usuario, String nome) {
@@ -25,7 +32,7 @@ public class CarteiraService {
         exigirUsuario(usuario);
 
         Carteira carteira = new Carteira(nome.trim(), usuario);
-        carteiraDAO.inserir(carteira);
+        carteiraRepository.inserir(carteira);
         return carteira;
     }
 
@@ -34,15 +41,14 @@ public class CarteiraService {
             throw new IllegalArgumentException("Informe o nome da carteira.");
         }
         carteira.setNome(carteira.getNome().trim());
-        carteiraDAO.atualizar(carteira);
+        carteiraRepository.atualizar(carteira);
     }
 
     public void remover(int id) {
-        List<Cartao> cartoes = cartaoDAO.buscarPorCarteiraId(id);
-        for (Cartao cartao : cartoes) {
+        for (Cartao cartao : cartaoRepository.buscarPorCarteiraId(id)) {
             cartaoService.remover(cartao.getId());
         }
-        carteiraDAO.remover(id);
+        carteiraRepository.remover(id);
     }
 
     private void exigirUsuario(Usuario usuario) {

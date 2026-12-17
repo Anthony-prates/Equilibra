@@ -3,6 +3,7 @@ package equilibra.ui.cartao;
 import java.math.BigDecimal;
 import equilibra.ui.SessaoUsuario;
 import equilibra.util.MoedaUtil;
+import equilibra.config.Servicos;
 import equilibra.model.Cartao;
 import equilibra.service.CartaoService;
 import equilibra.ui.styles.UIStyles;
@@ -10,7 +11,7 @@ import equilibra.ui.styles.UIStyles;
 public class criarCartaoVIEW extends javax.swing.JFrame {
 
     private final cartoesVIEW telaCartoes;
-    private final CartaoService cartaoService = new CartaoService();
+    private final CartaoService cartaoService = Servicos.cartao();
     private final Cartao cartaoEdicao;
 
     public criarCartaoVIEW(cartoesVIEW telaCartoes, Cartao cartaoEdicao) {

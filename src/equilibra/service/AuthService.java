@@ -1,12 +1,16 @@
 package equilibra.service;
 
 import equilibra.model.Usuario;
-import equilibra.dao.UsuarioDAO;
+import equilibra.repository.UsuarioRepository;
 import equilibra.util.SenhaUtil;
 
 public class AuthService {
 
-    private final UsuarioDAO usuarioRepository = new UsuarioDAO();
+    private final UsuarioRepository usuarioRepository;
+
+    public AuthService(UsuarioRepository usuarioRepository) {
+        this.usuarioRepository = usuarioRepository;
+    }
 
     public Usuario login(String login, String senha) {
         if (login == null || senha == null || login.trim().isEmpty() || senha.isEmpty()) {

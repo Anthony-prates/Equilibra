@@ -2,6 +2,7 @@ package equilibra.ui.fatura;
 
 import java.math.BigDecimal;
 import equilibra.util.MoedaUtil;
+import equilibra.config.Servicos;
 import equilibra.model.DespesaFatura;
 import equilibra.service.FaturaService;
 import equilibra.ui.SessaoUsuario;
@@ -10,7 +11,7 @@ import equilibra.ui.styles.UIStyles;
 public class criarDespesaVIEW extends javax.swing.JFrame {
 
     private final historicoFinanceiroVIEW telaFatura;
-    private final FaturaService faturaService = new FaturaService();
+    private final FaturaService faturaService = Servicos.fatura();
     private final DespesaFatura despesaEdicao;
 
     public criarDespesaVIEW(historicoFinanceiroVIEW telaFatura, DespesaFatura despesaEdicao) {

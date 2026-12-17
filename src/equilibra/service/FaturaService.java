@@ -2,10 +2,11 @@ package equilibra.service;
 
 import equilibra.model.Cartao;
 import equilibra.model.DespesaFatura;
-import equilibra.dao.DespesaDAO;
+import equilibra.repository.DespesaRepository;
 import equilibra.service.calculo.CalculadoraFatura;
 import equilibra.service.validacao.ValidadorDespesa;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -17,13 +18,23 @@ public class FaturaService {
     private static final Comparator<DespesaFatura> MAIS_RECENTES_PRIMEIRO =
             Comparator.comparing(DespesaFatura::getData).thenComparingInt(DespesaFatura::getId).reversed();
 
-    private final DespesaDAO despesaDAO = new DespesaDAO();
+    private final DespesaRepository despesaRepository;
+    private final Clock relogio;
+
+    public FaturaService(DespesaRepository despesaRepository) {
+        this(despesaRepository, Clock.systemDefaultZone());
+    }
+
+    public FaturaService(DespesaRepository despesaRepository, Clock relogio) {
+        this.despesaRepository = despesaRepository;
+        this.relogio = relogio;
+    }
 
     public List<DespesaFatura> listarDespesas(Cartao cartao) {
         if (cartao == null) {
             return new ArrayList<>();
         }
-        List<DespesaFatura> despesas = new ArrayList<>(despesaDAO.buscarPorCartaoId(cartao.getId()));
+        List<DespesaFatura> despesas = new ArrayList<>(despesaRepository.buscarPorCartaoId(cartao.getId()));
         despesas.sort(MAIS_RECENTES_PRIMEIRO);
         return despesas;
     }
@@ -61,8 +72,8 @@ public class FaturaService {
 
         DespesaFatura despesa = new DespesaFatura(
                 descricao.trim(), valor, CalculadoraFatura.valorParcela(valor, qtdParcelas),
-                qtdParcelas, categoria, LocalDate.now());
-        despesaDAO.inserir(cartao, despesa);
+                qtdParcelas, categoria, LocalDate.now(relogio));
+        despesaRepository.inserir(cartao.getId(), despesa);
         return despesa;
     }
 
@@ -79,10 +90,10 @@ public class FaturaService {
         despesa.setValorParcela(CalculadoraFatura.valorParcela(valor, qtdParcelas));
         despesa.setParcelas(qtdParcelas);
         despesa.setCategoria(categoria);
-        despesaDAO.atualizar(despesa);
+        despesaRepository.atualizar(despesa);
     }
 
     public void removerDespesa(int id) {
-        despesaDAO.remover(id);
+        despesaRepository.remover(id);
     }
 }

@@ -1,6 +1,7 @@
 package equilibra.dao;
 
 import equilibra.model.Usuario;
+import equilibra.repository.UsuarioRepository;
 import equilibra.util.DatabaseConnection;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -8,8 +9,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-public class UsuarioDAO {
+public class UsuarioDAO implements UsuarioRepository {
 
+    @Override
     public void inserir(Usuario usuario) {
         String sql = "INSERT INTO usuario (nome, email, senha) VALUES (?, ?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -30,6 +32,7 @@ public class UsuarioDAO {
         }
     }
 
+    @Override
     public boolean existePorEmail(String email) {
         String sql = "SELECT 1 FROM usuario WHERE LOWER(email) = LOWER(?)";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -44,6 +47,7 @@ public class UsuarioDAO {
         }
     }
 
+    @Override
     public Usuario buscarPorLogin(String login) {
         String sql = "SELECT id, nome, email, senha FROM usuario "
                 + "WHERE LOWER(nome) = LOWER(?) OR LOWER(email) = LOWER(?)";

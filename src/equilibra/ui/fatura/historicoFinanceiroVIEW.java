@@ -1,6 +1,7 @@
 package equilibra.ui.fatura;
 
 import java.time.format.DateTimeFormatter;
+import equilibra.config.Servicos;
 import equilibra.model.Cartao;
 import equilibra.model.DespesaFatura;
 import equilibra.service.FaturaService;
@@ -17,7 +18,7 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final cartoesVIEW telaCartoes;
-    private final FaturaService faturaService = new FaturaService();
+    private final FaturaService faturaService = Servicos.fatura();
     private DefaultTableModel modeloTabela;
     private List<DespesaFatura> despesas = new ArrayList<>();
 

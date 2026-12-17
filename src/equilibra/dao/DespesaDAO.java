@@ -1,7 +1,7 @@
 package equilibra.dao;
 
-import equilibra.model.Cartao;
 import equilibra.model.DespesaFatura;
+import equilibra.repository.DespesaRepository;
 import equilibra.util.DatabaseConnection;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -13,28 +13,20 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DespesaDAO {
+public class DespesaDAO implements DespesaRepository {
 
     private static final DateTimeFormatter FORMATO_DATA_BANCO = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    public void inserir(Cartao cartao, DespesaFatura despesa) {
-        if (cartao == null) {
-            return;
-        }
-
+    @Override
+    public void inserir(int cartaoId, DespesaFatura despesa) {
         String sql = "INSERT INTO despesa_fatura "
                 + "(descricao, valor, valor_parcela, parcelas, categoria, data, cartao_id) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-            stmt.setString(1, despesa.getDescricao());
-            stmt.setBigDecimal(2, despesa.getValor());
-            stmt.setBigDecimal(3, despesa.getValorParcela());
-            stmt.setInt(4, despesa.getParcelas());
-            stmt.setString(5, despesa.getCategoria());
-            stmt.setString(6, despesa.getData().format(FORMATO_DATA_BANCO));
-            stmt.setInt(7, cartao.getId());
+            preencherCampos(stmt, despesa);
+            stmt.setInt(7, cartaoId);
             stmt.executeUpdate();
 
             try (ResultSet keys = stmt.getGeneratedKeys()) {
@@ -47,13 +39,7 @@ public class DespesaDAO {
         }
     }
 
-    public List<DespesaFatura> buscarPorCartao(Cartao cartao) {
-        if (cartao == null) {
-            return new ArrayList<>();
-        }
-        return buscarPorCartaoId(cartao.getId());
-    }
-
+    @Override
     public List<DespesaFatura> buscarPorCartaoId(int cartaoId) {
         String sql = "SELECT id, descricao, valor, valor_parcela, parcelas, categoria, data "
                 + "FROM despesa_fatura WHERE cartao_id = ?";
@@ -74,36 +60,14 @@ public class DespesaDAO {
         return despesas;
     }
 
-    public DespesaFatura buscarPorId(int id) {
-        String sql = "SELECT id, descricao, valor, valor_parcela, parcelas, categoria, data "
-                + "FROM despesa_fatura WHERE id = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, id);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return mapearDespesa(rs);
-                }
-            }
-        } catch (SQLException ex) {
-            throw new RuntimeException("Erro ao buscar despesa.", ex);
-        }
-        return null;
-    }
-
+    @Override
     public void atualizar(DespesaFatura despesa) {
         String sql = "UPDATE despesa_fatura SET descricao = ?, valor = ?, valor_parcela = ?, "
                 + "parcelas = ?, categoria = ?, data = ? WHERE id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-            stmt.setString(1, despesa.getDescricao());
-            stmt.setBigDecimal(2, despesa.getValor());
-            stmt.setBigDecimal(3, despesa.getValorParcela());
-            stmt.setInt(4, despesa.getParcelas());
-            stmt.setString(5, despesa.getCategoria());
-            stmt.setString(6, despesa.getData().format(FORMATO_DATA_BANCO));
+            preencherCampos(stmt, despesa);
             stmt.setInt(7, despesa.getId());
             stmt.executeUpdate();
         } catch (SQLException ex) {
@@ -111,6 +75,7 @@ public class DespesaDAO {
         }
     }
 
+    @Override
     public void remover(int id) {
         String sql = "DELETE FROM despesa_fatura WHERE id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -123,6 +88,7 @@ public class DespesaDAO {
         }
     }
 
+    @Override
     public void removerPorCartao(int cartaoId) {
         String sql = "DELETE FROM despesa_fatura WHERE cartao_id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -133,6 +99,15 @@ public class DespesaDAO {
         } catch (SQLException ex) {
             throw new RuntimeException("Erro ao remover despesas do cartão.", ex);
         }
+    }
+
+    private void preencherCampos(PreparedStatement stmt, DespesaFatura despesa) throws SQLException {
+        stmt.setString(1, despesa.getDescricao());
+        stmt.setBigDecimal(2, despesa.getValor());
+        stmt.setBigDecimal(3, despesa.getValorParcela());
+        stmt.setInt(4, despesa.getParcelas());
+        stmt.setString(5, despesa.getCategoria());
+        stmt.setString(6, despesa.getData().format(FORMATO_DATA_BANCO));
     }
 
     private DespesaFatura mapearDespesa(ResultSet rs) throws SQLException {

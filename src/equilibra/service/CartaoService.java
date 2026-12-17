@@ -2,8 +2,8 @@ package equilibra.service;
 
 import equilibra.model.Cartao;
 import equilibra.model.Carteira;
-import equilibra.dao.CartaoDAO;
-import equilibra.dao.DespesaDAO;
+import equilibra.repository.CartaoRepository;
+import equilibra.repository.DespesaRepository;
 import equilibra.service.validacao.ValidadorCartao;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -11,14 +11,19 @@ import java.util.List;
 
 public class CartaoService {
 
-    private final CartaoDAO cartaoDAO = new CartaoDAO();
-    private final DespesaDAO despesaDAO = new DespesaDAO();
+    private final CartaoRepository cartaoRepository;
+    private final DespesaRepository despesaRepository;
+
+    public CartaoService(CartaoRepository cartaoRepository, DespesaRepository despesaRepository) {
+        this.cartaoRepository = cartaoRepository;
+        this.despesaRepository = despesaRepository;
+    }
 
     public List<Cartao> listarDaCarteira(Carteira carteira) {
         if (carteira == null) {
             return new ArrayList<>();
         }
-        return cartaoDAO.buscarPorCarteiraId(carteira.getId());
+        return cartaoRepository.buscarPorCarteiraId(carteira.getId());
     }
 
     public Cartao criar(Carteira carteira, String nome, String tipo, BigDecimal limite,
@@ -31,7 +36,7 @@ public class CartaoService {
         Cartao cartao = new Cartao(nome.trim(), tipo.trim(), limite, carteira);
         cartao.setVencimentoFatura(vencimentoFatura);
         cartao.setMelhorDiaCompra(melhorDiaCompra);
-        cartaoDAO.inserir(cartao);
+        cartaoRepository.inserir(cartao);
         return cartao;
     }
 
@@ -42,11 +47,11 @@ public class CartaoService {
         ValidadorCartao.validar(cartao.getNome(), cartao.getTipo(), cartao.getLimite());
         cartao.setNome(cartao.getNome().trim());
         cartao.setTipo(cartao.getTipo().trim());
-        cartaoDAO.atualizar(cartao);
+        cartaoRepository.atualizar(cartao);
     }
 
     public void remover(int id) {
-        despesaDAO.removerPorCartao(id);
-        cartaoDAO.remover(id);
+        despesaRepository.removerPorCartao(id);
+        cartaoRepository.remover(id);
     }
 }

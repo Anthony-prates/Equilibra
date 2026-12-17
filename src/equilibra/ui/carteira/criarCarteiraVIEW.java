@@ -1,6 +1,7 @@
 package equilibra.ui.carteira;
 
 import equilibra.ui.SessaoUsuario;
+import equilibra.config.Servicos;
 import equilibra.model.Carteira;
 import equilibra.service.CarteiraService;
 import equilibra.ui.styles.UIStyles;
@@ -8,7 +9,7 @@ import equilibra.ui.styles.UIStyles;
 public class criarCarteiraVIEW extends javax.swing.JFrame {
 
     private final carteiraVIEW telaCarteira;
-    private final CarteiraService carteiraService = new CarteiraService();
+    private final CarteiraService carteiraService = Servicos.carteira();
     private final Carteira carteiraEdicao;
 
     public criarCarteiraVIEW(carteiraVIEW telaCarteira, Carteira carteiraEdicao) {
