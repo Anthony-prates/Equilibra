@@ -2,7 +2,7 @@ package equilibra.ui.carteira;
 
 import equilibra.model.Carteira;
 import equilibra.service.CarteiraService;
-import equilibra.session.SessaoUsuario;
+import equilibra.ui.SessaoUsuario;
 import equilibra.ui.cartao.cartoesVIEW;
 import equilibra.ui.login.loginVIEW;
 import equilibra.ui.styles.UIStyles;
@@ -27,7 +27,7 @@ public class carteiraVIEW extends javax.swing.JFrame {
 
     public void carregarTabela() {
         modeloTabela.setRowCount(0);
-        carteiras = carteiraService.listarDoUsuario();
+        carteiras = carteiraService.listarDoUsuario(SessaoUsuario.getUsuarioLogado());
         for (Carteira carteira : carteiras) {
             modeloTabela.addRow(new Object[]{carteira.getNome()});
         }

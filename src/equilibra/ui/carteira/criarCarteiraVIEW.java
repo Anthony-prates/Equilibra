@@ -1,5 +1,6 @@
 package equilibra.ui.carteira;
 
+import equilibra.ui.SessaoUsuario;
 import equilibra.model.Carteira;
 import equilibra.service.CarteiraService;
 import equilibra.ui.styles.UIStyles;
@@ -138,7 +139,7 @@ public class criarCarteiraVIEW extends javax.swing.JFrame {
                 carteiraEdicao.setNome(nome);
                 carteiraService.atualizar(carteiraEdicao);
             } else {
-                carteiraService.criar(nome);
+                carteiraService.criar(SessaoUsuario.getUsuarioLogado(), nome);
             }
             if (telaCarteira != null) {
                 telaCarteira.carregarTabela();

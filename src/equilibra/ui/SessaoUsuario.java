@@ -1,4 +1,4 @@
-package equilibra.session;
+package equilibra.ui;
 
 import equilibra.model.Cartao;
 import equilibra.model.Carteira;

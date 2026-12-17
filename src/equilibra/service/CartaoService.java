@@ -4,7 +4,6 @@ import equilibra.dao.CartaoDAO;
 import equilibra.dao.DespesaDAO;
 import equilibra.model.Cartao;
 import equilibra.model.Carteira;
-import equilibra.session.SessaoUsuario;
 import java.util.List;
 
 public class CartaoService {
@@ -16,7 +15,7 @@ public class CartaoService {
         return cartaoDAO.buscarPorCarteira(carteira);
     }
 
-    public Cartao criar(String nome, String tipo, double limite, int vencimentoFatura,
+    public Cartao criar(Carteira carteira, String nome, String tipo, double limite, int vencimentoFatura,
                         int melhorDiaCompra) {
         if (nome == null || nome.trim().isEmpty()) {
             throw new IllegalArgumentException("Informe o nome do cartão.");
@@ -28,7 +27,6 @@ public class CartaoService {
             throw new IllegalArgumentException("Limite deve ser maior que zero.");
         }
 
-        Carteira carteira = SessaoUsuario.getCarteiraSelecionada();
         if (carteira == null) {
             throw new IllegalStateException("Nenhuma carteira selecionada.");
         }

@@ -3,7 +3,7 @@ package equilibra.ui.fatura;
 import equilibra.model.Cartao;
 import equilibra.model.dto.DespesaFatura;
 import equilibra.service.FaturaService;
-import equilibra.session.SessaoUsuario;
+import equilibra.ui.SessaoUsuario;
 import equilibra.ui.cartao.cartoesVIEW;
 import equilibra.ui.styles.UIStyles;
 import equilibra.util.MoedaUtil;

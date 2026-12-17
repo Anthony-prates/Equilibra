@@ -2,7 +2,7 @@ package equilibra.ui.cartao;
 
 import equilibra.model.Cartao;
 import equilibra.service.CartaoService;
-import equilibra.session.SessaoUsuario;
+import equilibra.ui.SessaoUsuario;
 import equilibra.ui.carteira.carteiraVIEW;
 import equilibra.ui.fatura.historicoFinanceiroVIEW;
 import equilibra.ui.styles.UIStyles;

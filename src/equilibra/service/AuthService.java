@@ -2,18 +2,13 @@ package equilibra.service;
 
 import equilibra.dao.UsuarioDAO;
 import equilibra.model.Usuario;
-import equilibra.session.SessaoUsuario;
 
 public class AuthService {
 
     private final UsuarioDAO usuarioDAO = new UsuarioDAO();
 
     public Usuario login(String login, String senha) {
-        Usuario usuario = usuarioDAO.autenticar(login, senha);
-        if (usuario != null) {
-            SessaoUsuario.iniciarSessao(usuario);
-        }
-        return usuario;
+        return usuarioDAO.autenticar(login, senha);
     }
 
     public Usuario cadastrar(String nome, String email, String senha) {

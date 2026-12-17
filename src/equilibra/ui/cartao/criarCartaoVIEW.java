@@ -1,5 +1,6 @@
 package equilibra.ui.cartao;
 
+import equilibra.ui.SessaoUsuario;
 import equilibra.util.MoedaUtil;
 import equilibra.model.Cartao;
 import equilibra.service.CartaoService;
@@ -205,7 +206,7 @@ public class criarCartaoVIEW extends javax.swing.JFrame {
                 cartaoEdicao.setMelhorDiaCompra(melhorDia);
                 cartaoService.atualizar(cartaoEdicao);
             } else {
-                cartaoService.criar(nome, tipo, limite, vencimento, melhorDia);
+                cartaoService.criar(SessaoUsuario.getCarteiraSelecionada(), nome, tipo, limite, vencimento, melhorDia);
             }
             if (telaCartoes != null) {
                 telaCartoes.carregarTabela();

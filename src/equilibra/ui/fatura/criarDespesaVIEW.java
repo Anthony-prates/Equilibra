@@ -3,7 +3,7 @@ package equilibra.ui.fatura;
 import equilibra.util.MoedaUtil;
 import equilibra.model.dto.DespesaFatura;
 import equilibra.service.FaturaService;
-import equilibra.session.SessaoUsuario;
+import equilibra.ui.SessaoUsuario;
 import equilibra.ui.styles.UIStyles;
 
 public class criarDespesaVIEW extends javax.swing.JFrame {
