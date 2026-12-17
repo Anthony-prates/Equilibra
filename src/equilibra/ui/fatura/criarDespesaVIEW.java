@@ -1,5 +1,6 @@
 package equilibra.ui.fatura;
 
+import equilibra.util.MoedaUtil;
 import equilibra.model.dto.DespesaFatura;
 import equilibra.service.FaturaService;
 import equilibra.session.SessaoUsuario;
@@ -23,7 +24,7 @@ public class criarDespesaVIEW extends javax.swing.JFrame {
             lblSubtitulo.setText("Editar despesa");
             btnGerarDespesa.setText("Salvar");
             txtDescricao.setText(despesaEdicao.getDescricao());
-            txtValor.setText(String.valueOf(despesaEdicao.getValor()));
+            txtValor.setText(MoedaUtil.formatarParaCampo(despesaEdicao.getValor()));
             cmbCategoria.setSelectedItem(despesaEdicao.getCategoria());
             boolean parcelada = despesaEdicao.getParcelas() > 1;
             chkDespesaParcelada.setSelected(parcelada);
@@ -203,7 +204,7 @@ public class criarDespesaVIEW extends javax.swing.JFrame {
 
         double valor;
         try {
-            valor = Double.parseDouble(valorTexto.replace(".", "").replace(",", "."));
+            valor = MoedaUtil.converter(valorTexto);
         } catch (NumberFormatException ex) {
             javax.swing.JOptionPane.showMessageDialog(this,
                     "Valor inválido.",

@@ -1,5 +1,6 @@
 package equilibra.ui.cartao;
 
+import equilibra.util.MoedaUtil;
 import equilibra.model.Cartao;
 import equilibra.service.CartaoService;
 import equilibra.ui.styles.UIStyles;
@@ -22,7 +23,7 @@ public class criarCartaoVIEW extends javax.swing.JFrame {
             btnCadastrar.setText("Salvar");
             txtNome.setText(cartaoEdicao.getNome());
             txtTipo.setText(cartaoEdicao.getTipo());
-            txtLimite.setText(String.valueOf(cartaoEdicao.getLimite()));
+            txtLimite.setText(MoedaUtil.formatarParaCampo(cartaoEdicao.getLimite()));
             txtVencimentoFatura.setText(String.valueOf(cartaoEdicao.getVencimentoFatura()));
             txtMelhorDiaCompra.setText(String.valueOf(cartaoEdicao.getMelhorDiaCompra()));
             UIStyles.aplicarCorPlaceholder(txtNome, false);
@@ -169,7 +170,7 @@ public class criarCartaoVIEW extends javax.swing.JFrame {
 
         double limite;
         try {
-            limite = Double.parseDouble(limiteTexto.replace(".", "").replace(",", "."));
+            limite = MoedaUtil.converter(limiteTexto);
         } catch (NumberFormatException ex) {
             javax.swing.JOptionPane.showMessageDialog(this,
                     "Limite inválido.",
