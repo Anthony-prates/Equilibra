@@ -25,7 +25,7 @@ public class CartaoDAO {
 
             stmt.setString(1, cartao.getNome());
             stmt.setString(2, cartao.getTipo());
-            stmt.setDouble(3, cartao.getLimite());
+            stmt.setBigDecimal(3, cartao.getLimite());
             stmt.setInt(4, cartao.getVencimentoFatura());
             stmt.setInt(5, cartao.getMelhorDiaCompra());
             stmt.setInt(6, cartao.getCarteira().getId());
@@ -94,7 +94,7 @@ public class CartaoDAO {
 
             stmt.setString(1, cartao.getNome());
             stmt.setString(2, cartao.getTipo());
-            stmt.setDouble(3, cartao.getLimite());
+            stmt.setBigDecimal(3, cartao.getLimite());
             stmt.setInt(4, cartao.getVencimentoFatura());
             stmt.setInt(5, cartao.getMelhorDiaCompra());
             stmt.setInt(6, cartao.getId());
@@ -121,7 +121,7 @@ public class CartaoDAO {
         cartao.setId(rs.getInt("id"));
         cartao.setNome(rs.getString("nome"));
         cartao.setTipo(rs.getString("tipo"));
-        cartao.setLimite(rs.getDouble("limite"));
+        cartao.setLimite(rs.getBigDecimal("limite"));
         cartao.setVencimentoFatura(rs.getInt("vencimento_fatura"));
         cartao.setMelhorDiaCompra(rs.getInt("melhor_dia_compra"));
 

@@ -1,7 +1,8 @@
 package equilibra.ui.fatura;
 
+import java.math.BigDecimal;
 import equilibra.util.MoedaUtil;
-import equilibra.model.dto.DespesaFatura;
+import equilibra.model.DespesaFatura;
 import equilibra.service.FaturaService;
 import equilibra.ui.SessaoUsuario;
 import equilibra.ui.styles.UIStyles;
@@ -202,7 +203,7 @@ public class criarDespesaVIEW extends javax.swing.JFrame {
         String valorTexto = obterValor(txtValor, "Valor");
         String categoria = (String) cmbCategoria.getSelectedItem();
 
-        double valor;
+        BigDecimal valor;
         try {
             valor = MoedaUtil.converter(valorTexto);
         } catch (NumberFormatException ex) {

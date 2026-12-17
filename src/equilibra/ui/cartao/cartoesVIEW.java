@@ -1,5 +1,6 @@
 package equilibra.ui.cartao;
 
+import equilibra.util.MoedaUtil;
 import equilibra.model.Cartao;
 import equilibra.service.CartaoService;
 import equilibra.ui.SessaoUsuario;
@@ -32,7 +33,7 @@ public class cartoesVIEW extends javax.swing.JFrame {
             modeloTabela.addRow(new Object[]{
                 cartao.getNome(),
                 cartao.getTipo(),
-                cartao.getLimiteFormatado()
+                MoedaUtil.formatar(cartao.getLimite())
             });
         }
     }

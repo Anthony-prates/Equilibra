@@ -1,16 +1,18 @@
 package equilibra.service.validacao;
 
+import java.math.BigDecimal;
+
 public final class ValidadorDespesa {
 
     private ValidadorDespesa() {
     }
 
-    public static int validarEObterParcelas(String descricao, double valor, String categoria,
+    public static int validarEObterParcelas(String descricao, BigDecimal valor, String categoria,
                                             boolean parcelada, int parcelas) {
         if (descricao == null || descricao.trim().isEmpty()) {
             throw new IllegalArgumentException("Preencha a descrição.");
         }
-        if (valor <= 0) {
+        if (valor == null || valor.signum() <= 0) {
             throw new IllegalArgumentException("Valor deve ser maior que zero.");
         }
         if (categoria == null || categoria.trim().isEmpty()) {

@@ -1,10 +1,12 @@
 package equilibra.service;
 
-import equilibra.dao.CartaoDAO;
-import equilibra.dao.DespesaDAO;
 import equilibra.model.Cartao;
 import equilibra.model.Carteira;
+import equilibra.dao.CartaoDAO;
+import equilibra.dao.DespesaDAO;
 import equilibra.service.validacao.ValidadorCartao;
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 public class CartaoService {
@@ -13,13 +15,15 @@ public class CartaoService {
     private final DespesaDAO despesaDAO = new DespesaDAO();
 
     public List<Cartao> listarDaCarteira(Carteira carteira) {
-        return cartaoDAO.buscarPorCarteira(carteira);
+        if (carteira == null) {
+            return new ArrayList<>();
+        }
+        return cartaoDAO.buscarPorCarteiraId(carteira.getId());
     }
 
-    public Cartao criar(Carteira carteira, String nome, String tipo, double limite, int vencimentoFatura,
-                        int melhorDiaCompra) {
+    public Cartao criar(Carteira carteira, String nome, String tipo, BigDecimal limite,
+                        int vencimentoFatura, int melhorDiaCompra) {
         ValidadorCartao.validar(nome, tipo, limite);
-
         if (carteira == null) {
             throw new IllegalStateException("Nenhuma carteira selecionada.");
         }

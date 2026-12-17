@@ -1,22 +1,31 @@
 package equilibra.service;
 
-import equilibra.dao.DespesaDAO;
 import equilibra.model.Cartao;
-import equilibra.model.dto.DespesaFatura;
+import equilibra.model.DespesaFatura;
+import equilibra.dao.DespesaDAO;
 import equilibra.service.calculo.CalculadoraFatura;
 import equilibra.service.validacao.ValidadorDespesa;
-import equilibra.util.MoedaUtil;
+import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class FaturaService {
 
+    private static final Comparator<DespesaFatura> MAIS_RECENTES_PRIMEIRO =
+            Comparator.comparing(DespesaFatura::getData).thenComparingInt(DespesaFatura::getId).reversed();
+
     private final DespesaDAO despesaDAO = new DespesaDAO();
 
     public List<DespesaFatura> listarDespesas(Cartao cartao) {
-        return despesaDAO.buscarPorCartao(cartao);
+        if (cartao == null) {
+            return new ArrayList<>();
+        }
+        List<DespesaFatura> despesas = new ArrayList<>(despesaDAO.buscarPorCartaoId(cartao.getId()));
+        despesas.sort(MAIS_RECENTES_PRIMEIRO);
+        return despesas;
     }
 
     public List<DespesaFatura> buscar(Cartao cartao, String termo) {
@@ -31,22 +40,18 @@ public class FaturaService {
                 .collect(Collectors.toList());
     }
 
-    public double calcularLimiteUtilizado(Cartao cartao) {
+    public BigDecimal calcularLimiteUtilizado(Cartao cartao) {
         return CalculadoraFatura.somarValores(listarDespesas(cartao));
     }
 
-    public double calcularLimiteDisponivel(Cartao cartao) {
+    public BigDecimal calcularLimiteDisponivel(Cartao cartao) {
         if (cartao == null) {
-            return 0;
+            return BigDecimal.ZERO;
         }
         return CalculadoraFatura.limiteDisponivel(cartao.getLimite(), calcularLimiteUtilizado(cartao));
     }
 
-    public String formatarLimite(Cartao cartao) {
-        return cartao != null ? cartao.getLimiteFormatado() : MoedaUtil.formatar(0);
-    }
-
-    public DespesaFatura registrarDespesa(Cartao cartao, String descricao, double valor,
+    public DespesaFatura registrarDespesa(Cartao cartao, String descricao, BigDecimal valor,
                                           String categoria, boolean parcelada, int parcelas) {
         if (cartao == null) {
             throw new IllegalStateException("Nenhum cartão selecionado.");
@@ -54,16 +59,14 @@ public class FaturaService {
         int qtdParcelas = ValidadorDespesa.validarEObterParcelas(
                 descricao, valor, categoria, parcelada, parcelas);
 
-        double valorParcela = CalculadoraFatura.valorParcela(valor, qtdParcelas);
-        String data = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-
         DespesaFatura despesa = new DespesaFatura(
-                descricao.trim(), valor, valorParcela, qtdParcelas, categoria, data);
+                descricao.trim(), valor, CalculadoraFatura.valorParcela(valor, qtdParcelas),
+                qtdParcelas, categoria, LocalDate.now());
         despesaDAO.inserir(cartao, despesa);
         return despesa;
     }
 
-    public void atualizarDespesa(DespesaFatura despesa, String descricao, double valor,
+    public void atualizarDespesa(DespesaFatura despesa, String descricao, BigDecimal valor,
                                  String categoria, boolean parcelada, int parcelas) {
         if (despesa == null) {
             throw new IllegalArgumentException("Despesa inválida.");

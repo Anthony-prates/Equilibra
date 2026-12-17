@@ -1,5 +1,6 @@
 package equilibra.ui.cartao;
 
+import java.math.BigDecimal;
 import equilibra.ui.SessaoUsuario;
 import equilibra.util.MoedaUtil;
 import equilibra.model.Cartao;
@@ -169,7 +170,7 @@ public class criarCartaoVIEW extends javax.swing.JFrame {
         String vencimentoTexto = obterValor(txtVencimentoFatura, "Vencimento fatura");
         String melhorDiaTexto = obterValor(txtMelhorDiaCompra, "Melhor dia de compra");
 
-        double limite;
+        BigDecimal limite;
         try {
             limite = MoedaUtil.converter(limiteTexto);
         } catch (NumberFormatException ex) {

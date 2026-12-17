@@ -1,17 +1,21 @@
 package equilibra.dao;
 
 import equilibra.model.Cartao;
-import equilibra.model.dto.DespesaFatura;
+import equilibra.model.DespesaFatura;
 import equilibra.util.DatabaseConnection;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 public class DespesaDAO {
+
+    private static final DateTimeFormatter FORMATO_DATA_BANCO = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     public void inserir(Cartao cartao, DespesaFatura despesa) {
         if (cartao == null) {
@@ -25,11 +29,11 @@ public class DespesaDAO {
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             stmt.setString(1, despesa.getDescricao());
-            stmt.setDouble(2, despesa.getValor());
-            stmt.setDouble(3, despesa.getValorParcela());
+            stmt.setBigDecimal(2, despesa.getValor());
+            stmt.setBigDecimal(3, despesa.getValorParcela());
             stmt.setInt(4, despesa.getParcelas());
             stmt.setString(5, despesa.getCategoria());
-            stmt.setString(6, despesa.getData());
+            stmt.setString(6, despesa.getData().format(FORMATO_DATA_BANCO));
             stmt.setInt(7, cartao.getId());
             stmt.executeUpdate();
 
@@ -52,7 +56,7 @@ public class DespesaDAO {
 
     public List<DespesaFatura> buscarPorCartaoId(int cartaoId) {
         String sql = "SELECT id, descricao, valor, valor_parcela, parcelas, categoria, data "
-                + "FROM despesa_fatura WHERE cartao_id = ? ORDER BY data DESC";
+                + "FROM despesa_fatura WHERE cartao_id = ?";
         List<DespesaFatura> despesas = new ArrayList<>();
 
         try (Connection conn = DatabaseConnection.getConnection();
@@ -95,11 +99,11 @@ public class DespesaDAO {
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, despesa.getDescricao());
-            stmt.setDouble(2, despesa.getValor());
-            stmt.setDouble(3, despesa.getValorParcela());
+            stmt.setBigDecimal(2, despesa.getValor());
+            stmt.setBigDecimal(3, despesa.getValorParcela());
             stmt.setInt(4, despesa.getParcelas());
             stmt.setString(5, despesa.getCategoria());
-            stmt.setString(6, despesa.getData());
+            stmt.setString(6, despesa.getData().format(FORMATO_DATA_BANCO));
             stmt.setInt(7, despesa.getId());
             stmt.executeUpdate();
         } catch (SQLException ex) {
@@ -135,11 +139,11 @@ public class DespesaDAO {
         DespesaFatura despesa = new DespesaFatura();
         despesa.setId(rs.getInt("id"));
         despesa.setDescricao(rs.getString("descricao"));
-        despesa.setValor(rs.getDouble("valor"));
-        despesa.setValorParcela(rs.getDouble("valor_parcela"));
+        despesa.setValor(rs.getBigDecimal("valor"));
+        despesa.setValorParcela(rs.getBigDecimal("valor_parcela"));
         despesa.setParcelas(rs.getInt("parcelas"));
         despesa.setCategoria(rs.getString("categoria"));
-        despesa.setData(rs.getString("data"));
+        despesa.setData(LocalDate.parse(rs.getString("data"), FORMATO_DATA_BANCO));
         return despesa;
     }
 }

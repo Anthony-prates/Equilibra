@@ -1,7 +1,8 @@
 package equilibra.ui.fatura;
 
+import java.time.format.DateTimeFormatter;
 import equilibra.model.Cartao;
-import equilibra.model.dto.DespesaFatura;
+import equilibra.model.DespesaFatura;
 import equilibra.service.FaturaService;
 import equilibra.ui.SessaoUsuario;
 import equilibra.ui.cartao.cartoesVIEW;
@@ -12,6 +13,8 @@ import java.util.List;
 import javax.swing.table.DefaultTableModel;
 
 public class historicoFinanceiroVIEW extends javax.swing.JFrame {
+
+    private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final cartoesVIEW telaCartoes;
     private final FaturaService faturaService = new FaturaService();
@@ -46,11 +49,11 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
         for (DespesaFatura despesa : despesas) {
             modeloTabela.addRow(new Object[]{
                 despesa.getDescricao(),
-                despesa.getValorFormatado(),
-                despesa.getValorParcelaFormatado(),
+                MoedaUtil.formatar(despesa.getValor()),
+                MoedaUtil.formatar(despesa.getValorParcela()),
                 despesa.getParcelas(),
                 despesa.getCategoria(),
-                despesa.getData()
+                despesa.getData().format(FORMATO_DATA)
             });
         }
     }
@@ -61,7 +64,7 @@ public class historicoFinanceiroVIEW extends javax.swing.JFrame {
             return;
         }
 
-        lblValorLimiteCartao.setText(faturaService.formatarLimite(cartao));
+        lblValorLimiteCartao.setText(MoedaUtil.formatar(cartao.getLimite()));
         lblValorLimiteDisponivel.setText(MoedaUtil.formatar(faturaService.calcularLimiteDisponivel(cartao)));
         lblValorLimiteUtilizado.setText(MoedaUtil.formatar(faturaService.calcularLimiteUtilizado(cartao)));
         lblValorVencimento.setText(String.valueOf(cartao.getVencimentoFatura()));
