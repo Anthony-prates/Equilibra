@@ -1,14 +1,24 @@
 package equilibra.service;
 
-import equilibra.dao.UsuarioDAO;
 import equilibra.model.Usuario;
+import equilibra.dao.UsuarioDAO;
+import equilibra.util.SenhaUtil;
 
 public class AuthService {
 
-    private final UsuarioDAO usuarioDAO = new UsuarioDAO();
+    private final UsuarioDAO usuarioRepository = new UsuarioDAO();
 
     public Usuario login(String login, String senha) {
-        return usuarioDAO.autenticar(login, senha);
+        if (login == null || senha == null || login.trim().isEmpty() || senha.isEmpty()) {
+            return null;
+        }
+
+        Usuario usuario = usuarioRepository.buscarPorLogin(login.trim());
+        if (usuario == null || !SenhaUtil.verificar(senha, usuario.getSenha())) {
+            return null;
+        }
+        usuario.setSenha(null);
+        return usuario;
     }
 
     public Usuario cadastrar(String nome, String email, String senha) {
@@ -18,10 +28,14 @@ public class AuthService {
             throw new IllegalArgumentException("Preencha todos os campos.");
         }
 
-        Usuario usuario = new Usuario(nome.trim(), email.trim(), senha);
-        if (!usuarioDAO.inserir(usuario)) {
+        String emailLimpo = email.trim();
+        if (usuarioRepository.existePorEmail(emailLimpo)) {
             throw new IllegalArgumentException("Não foi possível cadastrar. Verifique os dados.");
         }
+
+        Usuario usuario = new Usuario(nome.trim(), emailLimpo, SenhaUtil.hash(senha));
+        usuarioRepository.inserir(usuario);
+        usuario.setSenha(null);
         return usuario;
     }
 }
