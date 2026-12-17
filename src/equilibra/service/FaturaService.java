@@ -3,6 +3,8 @@ package equilibra.service;
 import equilibra.dao.DespesaDAO;
 import equilibra.model.Cartao;
 import equilibra.model.dto.DespesaFatura;
+import equilibra.service.calculo.CalculadoraFatura;
+import equilibra.service.validacao.ValidadorDespesa;
 import equilibra.util.MoedaUtil;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -30,16 +32,14 @@ public class FaturaService {
     }
 
     public double calcularLimiteUtilizado(Cartao cartao) {
-        return listarDespesas(cartao).stream()
-                .mapToDouble(DespesaFatura::getValor)
-                .sum();
+        return CalculadoraFatura.somarValores(listarDespesas(cartao));
     }
 
     public double calcularLimiteDisponivel(Cartao cartao) {
         if (cartao == null) {
             return 0;
         }
-        return cartao.getLimite() - calcularLimiteUtilizado(cartao);
+        return CalculadoraFatura.limiteDisponivel(cartao.getLimite(), calcularLimiteUtilizado(cartao));
     }
 
     public String formatarLimite(Cartao cartao) {
@@ -51,22 +51,10 @@ public class FaturaService {
         if (cartao == null) {
             throw new IllegalStateException("Nenhum cartão selecionado.");
         }
-        if (descricao == null || descricao.trim().isEmpty()) {
-            throw new IllegalArgumentException("Preencha a descrição.");
-        }
-        if (valor <= 0) {
-            throw new IllegalArgumentException("Valor deve ser maior que zero.");
-        }
-        if (categoria == null || categoria.trim().isEmpty()) {
-            throw new IllegalArgumentException("Selecione uma categoria.");
-        }
+        int qtdParcelas = ValidadorDespesa.validarEObterParcelas(
+                descricao, valor, categoria, parcelada, parcelas);
 
-        int qtdParcelas = parcelada ? parcelas : 1;
-        if (parcelada && qtdParcelas <= 0) {
-            throw new IllegalArgumentException("Quantidade de parcelas inválida.");
-        }
-
-        double valorParcela = valor / qtdParcelas;
+        double valorParcela = CalculadoraFatura.valorParcela(valor, qtdParcelas);
         String data = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 
         DespesaFatura despesa = new DespesaFatura(
@@ -80,24 +68,12 @@ public class FaturaService {
         if (despesa == null) {
             throw new IllegalArgumentException("Despesa inválida.");
         }
-        if (descricao == null || descricao.trim().isEmpty()) {
-            throw new IllegalArgumentException("Preencha a descrição.");
-        }
-        if (valor <= 0) {
-            throw new IllegalArgumentException("Valor deve ser maior que zero.");
-        }
-        if (categoria == null || categoria.trim().isEmpty()) {
-            throw new IllegalArgumentException("Selecione uma categoria.");
-        }
-
-        int qtdParcelas = parcelada ? parcelas : 1;
-        if (parcelada && qtdParcelas <= 0) {
-            throw new IllegalArgumentException("Quantidade de parcelas inválida.");
-        }
+        int qtdParcelas = ValidadorDespesa.validarEObterParcelas(
+                descricao, valor, categoria, parcelada, parcelas);
 
         despesa.setDescricao(descricao.trim());
         despesa.setValor(valor);
-        despesa.setValorParcela(valor / qtdParcelas);
+        despesa.setValorParcela(CalculadoraFatura.valorParcela(valor, qtdParcelas));
         despesa.setParcelas(qtdParcelas);
         despesa.setCategoria(categoria);
         despesaDAO.atualizar(despesa);

@@ -4,6 +4,7 @@ import equilibra.dao.CartaoDAO;
 import equilibra.dao.DespesaDAO;
 import equilibra.model.Cartao;
 import equilibra.model.Carteira;
+import equilibra.service.validacao.ValidadorCartao;
 import java.util.List;
 
 public class CartaoService {
@@ -17,15 +18,7 @@ public class CartaoService {
 
     public Cartao criar(Carteira carteira, String nome, String tipo, double limite, int vencimentoFatura,
                         int melhorDiaCompra) {
-        if (nome == null || nome.trim().isEmpty()) {
-            throw new IllegalArgumentException("Informe o nome do cartão.");
-        }
-        if (tipo == null || tipo.trim().isEmpty()) {
-            throw new IllegalArgumentException("Informe o tipo do cartão.");
-        }
-        if (limite <= 0) {
-            throw new IllegalArgumentException("Limite deve ser maior que zero.");
-        }
+        ValidadorCartao.validar(nome, tipo, limite);
 
         if (carteira == null) {
             throw new IllegalStateException("Nenhuma carteira selecionada.");
@@ -39,15 +32,10 @@ public class CartaoService {
     }
 
     public void atualizar(Cartao cartao) {
-        if (cartao == null || cartao.getNome() == null || cartao.getNome().trim().isEmpty()) {
+        if (cartao == null) {
             throw new IllegalArgumentException("Informe o nome do cartão.");
         }
-        if (cartao.getTipo() == null || cartao.getTipo().trim().isEmpty()) {
-            throw new IllegalArgumentException("Informe o tipo do cartão.");
-        }
-        if (cartao.getLimite() <= 0) {
-            throw new IllegalArgumentException("Limite deve ser maior que zero.");
-        }
+        ValidadorCartao.validar(cartao.getNome(), cartao.getTipo(), cartao.getLimite());
         cartao.setNome(cartao.getNome().trim());
         cartao.setTipo(cartao.getTipo().trim());
         cartaoDAO.atualizar(cartao);
