@@ -2,7 +2,6 @@ package equilibra.service;
 
 import equilibra.dao.CartaoDAO;
 import equilibra.dao.CarteiraDAO;
-import equilibra.dao.DespesaDAO;
 import equilibra.model.Cartao;
 import equilibra.model.Carteira;
 import equilibra.model.Usuario;
@@ -12,7 +11,7 @@ public class CarteiraService {
 
     private final CarteiraDAO carteiraDAO = new CarteiraDAO();
     private final CartaoDAO cartaoDAO = new CartaoDAO();
-    private final DespesaDAO despesaDAO = new DespesaDAO();
+    private final CartaoService cartaoService = new CartaoService();
 
     public List<Carteira> listarDoUsuario(Usuario usuario) {
         exigirUsuario(usuario);
@@ -41,8 +40,7 @@ public class CarteiraService {
     public void remover(int id) {
         List<Cartao> cartoes = cartaoDAO.buscarPorCarteiraId(id);
         for (Cartao cartao : cartoes) {
-            despesaDAO.removerPorCartao(cartao.getId());
-            cartaoDAO.remover(cartao.getId());
+            cartaoService.remover(cartao.getId());
         }
         carteiraDAO.remover(id);
     }
