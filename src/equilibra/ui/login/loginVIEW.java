@@ -1,5 +1,7 @@
 package equilibra.ui.login;
 
+import equilibra.ui.SessaoUsuario;
+import equilibra.config.Servicos;
 import equilibra.model.Usuario;
 import equilibra.service.AuthService;
 import equilibra.ui.carteira.carteiraVIEW;
@@ -7,7 +9,7 @@ import equilibra.ui.styles.UIStyles;
 
 public class loginVIEW extends javax.swing.JFrame {
 
-    private final AuthService authService = new AuthService();
+    private final AuthService authService = Servicos.auth();
 
     public loginVIEW() {
         initComponents();
@@ -174,6 +176,7 @@ public class loginVIEW extends javax.swing.JFrame {
         Usuario usuario = authService.login(login, senha);
 
         if (usuario != null) {
+            SessaoUsuario.iniciarSessao(usuario);
             this.setVisible(false);
             new carteiraVIEW(this).setVisible(true);
         } else {

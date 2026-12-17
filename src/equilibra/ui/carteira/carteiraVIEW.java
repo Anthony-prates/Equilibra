@@ -1,8 +1,9 @@
 package equilibra.ui.carteira;
 
+import equilibra.config.Servicos;
 import equilibra.model.Carteira;
 import equilibra.service.CarteiraService;
-import equilibra.session.SessaoUsuario;
+import equilibra.ui.SessaoUsuario;
 import equilibra.ui.cartao.cartoesVIEW;
 import equilibra.ui.login.loginVIEW;
 import equilibra.ui.styles.UIStyles;
@@ -13,7 +14,7 @@ import javax.swing.table.DefaultTableModel;
 public class carteiraVIEW extends javax.swing.JFrame {
 
     private final loginVIEW telaLogin;
-    private final CarteiraService carteiraService = new CarteiraService();
+    private final CarteiraService carteiraService = Servicos.carteira();
     private DefaultTableModel modeloTabela;
     private List<Carteira> carteiras = new ArrayList<>();
 
@@ -27,7 +28,7 @@ public class carteiraVIEW extends javax.swing.JFrame {
 
     public void carregarTabela() {
         modeloTabela.setRowCount(0);
-        carteiras = carteiraService.listarDoUsuario();
+        carteiras = carteiraService.listarDoUsuario(SessaoUsuario.getUsuarioLogado());
         for (Carteira carteira : carteiras) {
             modeloTabela.addRow(new Object[]{carteira.getNome()});
         }

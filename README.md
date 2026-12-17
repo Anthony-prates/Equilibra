@@ -83,17 +83,25 @@ O objetivo é oferecer uma visão clara do limite utilizado, do limite disponív
 ```
 Equilibra-App/
 ├── config/          # Configuração de conexão com o banco
+├── docs/            # Documento do projeto desktop e relatório da Etapa 6
 ├── lib/             # Driver JDBC (MySQL Connector)
 ├── sql/             # Scripts de banco (schema e seed)
 ├── src/equilibra/
-│   ├── dao/         # Acesso a dados (JDBC)
-│   ├── model/       # Entidades e DTOs
-│   ├── service/     # Regras de negócio
-│   ├── session/     # Controle de sessão do usuário
-│   ├── ui/          # Telas Swing
-│   └── util/        # Utilitários (conexão, senha, formatação)
+│   ├── config/      # Raiz de composição (Servicos): monta DAOs e serviços
+│   ├── dao/         # Implementações JDBC dos repositórios
+│   ├── model/       # Entidades (Usuario, Carteira, Cartao, DespesaFatura)
+│   ├── repository/  # Interfaces de acesso a dados
+│   ├── service/     # Casos de uso (Auth, Carteira, Cartao, Fatura)
+│   │   ├── calculo/    # Cálculo de fatura, parcela e limite
+│   │   └── validacao/  # Validação de despesa e cartão
+│   ├── testes/      # Testes das regras de negócio (executados via main)
+│   ├── ui/          # Telas Swing e estado da sessão (SessaoUsuario)
+│   └── util/        # Utilitários (conexão, senha, formatação de moeda)
 └── nbproject/       # Configurações do NetBeans
 ```
+
+As camadas `model`, `repository`, `service`, `config` e `util` não dependem do Swing. A interface depende
+dos serviços, e os serviços dependem apenas das interfaces de `repository`.
 
 ---
 
@@ -103,5 +111,15 @@ Equilibra-App/
 2. Popule dados de teste com `sql/seed.sql` (opcional).
 3. Configure `config/database.properties` com URL, usuário e senha do MySQL.
 4. Abra o projeto no NetBeans e execute a classe `equilibra.Main`.
+
+### Executar os testes (sem banco de dados)
+
+Os testes das regras de negócio usam repositórios em memória. No NetBeans, informe `--testes` em
+*Propriedades do projeto > Executar > Argumentos* e execute `equilibra.Main`, ou, pelo terminal:
+
+```
+javac -encoding UTF-8 -d build/classes -cp lib/mysql-connector-java-8.0.21.jar $(find src -name '*.java')
+java -cp build/classes:lib/mysql-connector-java-8.0.21.jar equilibra.Main --testes
+```
 
 **Usuário de teste (seed):** `admin@equilibra.com` / `123456`

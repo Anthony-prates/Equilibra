@@ -1,12 +1,13 @@
 package equilibra.ui.login;
 
+import equilibra.config.Servicos;
 import equilibra.service.AuthService;
 import equilibra.ui.styles.UIStyles;
 
 public class cadastroUsuarioVIEW extends javax.swing.JFrame {
 
     private final loginVIEW telaLogin;
-    private final AuthService authService = new AuthService();
+    private final AuthService authService = Servicos.auth();
 
     public cadastroUsuarioVIEW(loginVIEW telaLogin) {
         this.telaLogin = telaLogin;

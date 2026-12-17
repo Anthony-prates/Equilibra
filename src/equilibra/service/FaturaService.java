@@ -1,20 +1,42 @@
 package equilibra.service;
 
-import equilibra.dao.DespesaDAO;
 import equilibra.model.Cartao;
-import equilibra.model.dto.DespesaFatura;
-import equilibra.util.MoedaUtil;
+import equilibra.model.DespesaFatura;
+import equilibra.repository.DespesaRepository;
+import equilibra.service.calculo.CalculadoraFatura;
+import equilibra.service.validacao.ValidadorDespesa;
+import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class FaturaService {
 
-    private final DespesaDAO despesaDAO = new DespesaDAO();
+    private static final Comparator<DespesaFatura> MAIS_RECENTES_PRIMEIRO =
+            Comparator.comparing(DespesaFatura::getData).thenComparingInt(DespesaFatura::getId).reversed();
+
+    private final DespesaRepository despesaRepository;
+    private final Clock relogio;
+
+    public FaturaService(DespesaRepository despesaRepository) {
+        this(despesaRepository, Clock.systemDefaultZone());
+    }
+
+    public FaturaService(DespesaRepository despesaRepository, Clock relogio) {
+        this.despesaRepository = despesaRepository;
+        this.relogio = relogio;
+    }
 
     public List<DespesaFatura> listarDespesas(Cartao cartao) {
-        return despesaDAO.buscarPorCartao(cartao);
+        if (cartao == null) {
+            return new ArrayList<>();
+        }
+        List<DespesaFatura> despesas = new ArrayList<>(despesaRepository.buscarPorCartaoId(cartao.getId()));
+        despesas.sort(MAIS_RECENTES_PRIMEIRO);
+        return despesas;
     }
 
     public List<DespesaFatura> buscar(Cartao cartao, String termo) {
@@ -29,81 +51,49 @@ public class FaturaService {
                 .collect(Collectors.toList());
     }
 
-    public double calcularLimiteUtilizado(Cartao cartao) {
-        return listarDespesas(cartao).stream()
-                .mapToDouble(DespesaFatura::getValor)
-                .sum();
+    public BigDecimal calcularLimiteUtilizado(Cartao cartao) {
+        return CalculadoraFatura.somarValores(listarDespesas(cartao));
     }
 
-    public double calcularLimiteDisponivel(Cartao cartao) {
+    public BigDecimal calcularLimiteDisponivel(Cartao cartao) {
         if (cartao == null) {
-            return 0;
+            return BigDecimal.ZERO;
         }
-        return cartao.getLimite() - calcularLimiteUtilizado(cartao);
+        return CalculadoraFatura.limiteDisponivel(cartao.getLimite(), calcularLimiteUtilizado(cartao));
     }
 
-    public String formatarLimite(Cartao cartao) {
-        return cartao != null ? cartao.getLimiteFormatado() : MoedaUtil.formatar(0);
-    }
-
-    public DespesaFatura registrarDespesa(Cartao cartao, String descricao, double valor,
+    public DespesaFatura registrarDespesa(Cartao cartao, String descricao, BigDecimal valor,
                                           String categoria, boolean parcelada, int parcelas) {
         if (cartao == null) {
             throw new IllegalStateException("Nenhum cartão selecionado.");
         }
-        if (descricao == null || descricao.trim().isEmpty()) {
-            throw new IllegalArgumentException("Preencha a descrição.");
-        }
-        if (valor <= 0) {
-            throw new IllegalArgumentException("Valor deve ser maior que zero.");
-        }
-        if (categoria == null || categoria.trim().isEmpty()) {
-            throw new IllegalArgumentException("Selecione uma categoria.");
-        }
-
-        int qtdParcelas = parcelada ? parcelas : 1;
-        if (parcelada && qtdParcelas <= 0) {
-            throw new IllegalArgumentException("Quantidade de parcelas inválida.");
-        }
-
-        double valorParcela = valor / qtdParcelas;
-        String data = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        int qtdParcelas = ValidadorDespesa.validarEObterParcelas(
+                descricao, valor, categoria, parcelada, parcelas);
 
         DespesaFatura despesa = new DespesaFatura(
-                descricao.trim(), valor, valorParcela, qtdParcelas, categoria, data);
-        despesaDAO.inserir(cartao, despesa);
+                descricao.trim(), valor, CalculadoraFatura.valorParcela(valor, qtdParcelas),
+                qtdParcelas, categoria, LocalDate.now(relogio));
+        despesaRepository.inserir(cartao.getId(), despesa);
         return despesa;
     }
 
-    public void atualizarDespesa(DespesaFatura despesa, String descricao, double valor,
+    public void atualizarDespesa(DespesaFatura despesa, String descricao, BigDecimal valor,
                                  String categoria, boolean parcelada, int parcelas) {
         if (despesa == null) {
             throw new IllegalArgumentException("Despesa inválida.");
         }
-        if (descricao == null || descricao.trim().isEmpty()) {
-            throw new IllegalArgumentException("Preencha a descrição.");
-        }
-        if (valor <= 0) {
-            throw new IllegalArgumentException("Valor deve ser maior que zero.");
-        }
-        if (categoria == null || categoria.trim().isEmpty()) {
-            throw new IllegalArgumentException("Selecione uma categoria.");
-        }
-
-        int qtdParcelas = parcelada ? parcelas : 1;
-        if (parcelada && qtdParcelas <= 0) {
-            throw new IllegalArgumentException("Quantidade de parcelas inválida.");
-        }
+        int qtdParcelas = ValidadorDespesa.validarEObterParcelas(
+                descricao, valor, categoria, parcelada, parcelas);
 
         despesa.setDescricao(descricao.trim());
         despesa.setValor(valor);
-        despesa.setValorParcela(valor / qtdParcelas);
+        despesa.setValorParcela(CalculadoraFatura.valorParcela(valor, qtdParcelas));
         despesa.setParcelas(qtdParcelas);
         despesa.setCategoria(categoria);
-        despesaDAO.atualizar(despesa);
+        despesaRepository.atualizar(despesa);
     }
 
     public void removerDespesa(int id) {
-        despesaDAO.remover(id);
+        despesaRepository.remover(id);
     }
 }

@@ -2,6 +2,7 @@ package equilibra.dao;
 
 import equilibra.model.Carteira;
 import equilibra.model.Usuario;
+import equilibra.repository.CarteiraRepository;
 import equilibra.util.DatabaseConnection;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -11,8 +12,9 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CarteiraDAO {
+public class CarteiraDAO implements CarteiraRepository {
 
+    @Override
     public void inserir(Carteira carteira) {
         String sql = "INSERT INTO carteira (nome, usuario_id) VALUES (?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -32,6 +34,7 @@ public class CarteiraDAO {
         }
     }
 
+    @Override
     public List<Carteira> buscarPorUsuario(int usuarioId) {
         String sql = "SELECT id, nome, usuario_id FROM carteira WHERE usuario_id = ? ORDER BY nome";
         List<Carteira> carteiras = new ArrayList<>();
@@ -51,23 +54,7 @@ public class CarteiraDAO {
         return carteiras;
     }
 
-    public Carteira buscarPorId(int id) {
-        String sql = "SELECT id, nome, usuario_id FROM carteira WHERE id = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, id);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return mapearCarteira(rs);
-                }
-            }
-        } catch (SQLException ex) {
-            throw new RuntimeException("Erro ao buscar carteira.", ex);
-        }
-        return null;
-    }
-
+    @Override
     public void atualizar(Carteira carteira) {
         String sql = "UPDATE carteira SET nome = ? WHERE id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -81,6 +68,7 @@ public class CarteiraDAO {
         }
     }
 
+    @Override
     public void remover(int id) {
         String sql = "DELETE FROM carteira WHERE id = ?";
         try (Connection conn = DatabaseConnection.getConnection();

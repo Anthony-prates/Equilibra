@@ -1,5 +1,9 @@
 package equilibra.ui.cartao;
 
+import java.math.BigDecimal;
+import equilibra.ui.SessaoUsuario;
+import equilibra.util.MoedaUtil;
+import equilibra.config.Servicos;
 import equilibra.model.Cartao;
 import equilibra.service.CartaoService;
 import equilibra.ui.styles.UIStyles;
@@ -7,7 +11,7 @@ import equilibra.ui.styles.UIStyles;
 public class criarCartaoVIEW extends javax.swing.JFrame {
 
     private final cartoesVIEW telaCartoes;
-    private final CartaoService cartaoService = new CartaoService();
+    private final CartaoService cartaoService = Servicos.cartao();
     private final Cartao cartaoEdicao;
 
     public criarCartaoVIEW(cartoesVIEW telaCartoes, Cartao cartaoEdicao) {
@@ -22,7 +26,7 @@ public class criarCartaoVIEW extends javax.swing.JFrame {
             btnCadastrar.setText("Salvar");
             txtNome.setText(cartaoEdicao.getNome());
             txtTipo.setText(cartaoEdicao.getTipo());
-            txtLimite.setText(String.valueOf(cartaoEdicao.getLimite()));
+            txtLimite.setText(MoedaUtil.formatarParaCampo(cartaoEdicao.getLimite()));
             txtVencimentoFatura.setText(String.valueOf(cartaoEdicao.getVencimentoFatura()));
             txtMelhorDiaCompra.setText(String.valueOf(cartaoEdicao.getMelhorDiaCompra()));
             UIStyles.aplicarCorPlaceholder(txtNome, false);
@@ -167,9 +171,9 @@ public class criarCartaoVIEW extends javax.swing.JFrame {
         String vencimentoTexto = obterValor(txtVencimentoFatura, "Vencimento fatura");
         String melhorDiaTexto = obterValor(txtMelhorDiaCompra, "Melhor dia de compra");
 
-        double limite;
+        BigDecimal limite;
         try {
-            limite = Double.parseDouble(limiteTexto.replace(".", "").replace(",", "."));
+            limite = MoedaUtil.converter(limiteTexto);
         } catch (NumberFormatException ex) {
             javax.swing.JOptionPane.showMessageDialog(this,
                     "Limite inválido.",
@@ -204,7 +208,7 @@ public class criarCartaoVIEW extends javax.swing.JFrame {
                 cartaoEdicao.setMelhorDiaCompra(melhorDia);
                 cartaoService.atualizar(cartaoEdicao);
             } else {
-                cartaoService.criar(nome, tipo, limite, vencimento, melhorDia);
+                cartaoService.criar(SessaoUsuario.getCarteiraSelecionada(), nome, tipo, limite, vencimento, melhorDia);
             }
             if (telaCartoes != null) {
                 telaCartoes.carregarTabela();

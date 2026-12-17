@@ -1,35 +1,25 @@
 package equilibra.dao;
 
 import equilibra.model.Usuario;
+import equilibra.repository.UsuarioRepository;
 import equilibra.util.DatabaseConnection;
-import equilibra.util.SenhaUtil;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-public class UsuarioDAO {
+public class UsuarioDAO implements UsuarioRepository {
 
-    public boolean inserir(Usuario usuario) {
-        if (!validarCampos(usuario)) {
-            return false;
-        }
-
-        String email = usuario.getEmail().trim();
-        if (emailExiste(email)) {
-            return false;
-        }
-
-        String senhaHash = SenhaUtil.hash(usuario.getSenha());
-
+    @Override
+    public void inserir(Usuario usuario) {
         String sql = "INSERT INTO usuario (nome, email, senha) VALUES (?, ?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-            stmt.setString(1, usuario.getNome().trim());
-            stmt.setString(2, email);
-            stmt.setString(3, senhaHash);
+            stmt.setString(1, usuario.getNome());
+            stmt.setString(2, usuario.getEmail());
+            stmt.setString(3, usuario.getSenha());
             stmt.executeUpdate();
 
             try (ResultSet keys = stmt.getGeneratedKeys()) {
@@ -37,43 +27,13 @@ public class UsuarioDAO {
                     usuario.setId(keys.getInt(1));
                 }
             }
-            usuario.setSenha(null);
-            return true;
         } catch (SQLException ex) {
             throw new RuntimeException("Erro ao cadastrar usuário.", ex);
         }
     }
 
-    public Usuario autenticar(String login, String senha) {
-        if (login == null || senha == null || login.trim().isEmpty() || senha.isEmpty()) {
-            return null;
-        }
-
-        String sql = "SELECT id, nome, email, senha FROM usuario "
-                + "WHERE LOWER(nome) = LOWER(?) OR LOWER(email) = LOWER(?)";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            String loginBusca = login.trim();
-            stmt.setString(1, loginBusca);
-            stmt.setString(2, loginBusca);
-
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    String senhaArmazenada = rs.getString("senha");
-                    if (!SenhaUtil.verificar(senha, senhaArmazenada)) {
-                        return null;
-                    }
-                    return mapearUsuario(rs, false);
-                }
-            }
-        } catch (SQLException ex) {
-            throw new RuntimeException("Erro ao autenticar usuário.", ex);
-        }
-        return null;
-    }
-
-    private boolean emailExiste(String email) {
+    @Override
+    public boolean existePorEmail(String email) {
         String sql = "SELECT 1 FROM usuario WHERE LOWER(email) = LOWER(?)";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -87,21 +47,33 @@ public class UsuarioDAO {
         }
     }
 
-    private Usuario mapearUsuario(ResultSet rs, boolean incluirSenha) throws SQLException {
+    @Override
+    public Usuario buscarPorLogin(String login) {
+        String sql = "SELECT id, nome, email, senha FROM usuario "
+                + "WHERE LOWER(nome) = LOWER(?) OR LOWER(email) = LOWER(?)";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, login);
+            stmt.setString(2, login);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return mapearUsuario(rs);
+                }
+            }
+        } catch (SQLException ex) {
+            throw new RuntimeException("Erro ao buscar usuário.", ex);
+        }
+        return null;
+    }
+
+    private Usuario mapearUsuario(ResultSet rs) throws SQLException {
         Usuario usuario = new Usuario();
         usuario.setId(rs.getInt("id"));
         usuario.setNome(rs.getString("nome"));
         usuario.setEmail(rs.getString("email"));
-        if (incluirSenha) {
-            usuario.setSenha(rs.getString("senha"));
-        }
+        usuario.setSenha(rs.getString("senha"));
         return usuario;
-    }
-
-    private boolean validarCampos(Usuario usuario) {
-        return usuario != null
-                && usuario.getNome() != null && !usuario.getNome().trim().isEmpty()
-                && usuario.getEmail() != null && !usuario.getEmail().trim().isEmpty()
-                && usuario.getSenha() != null && !usuario.getSenha().isEmpty();
     }
 }

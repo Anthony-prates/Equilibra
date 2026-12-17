@@ -1,14 +1,17 @@
 package equilibra.ui.fatura;
 
-import equilibra.model.dto.DespesaFatura;
+import java.math.BigDecimal;
+import equilibra.util.MoedaUtil;
+import equilibra.config.Servicos;
+import equilibra.model.DespesaFatura;
 import equilibra.service.FaturaService;
-import equilibra.session.SessaoUsuario;
+import equilibra.ui.SessaoUsuario;
 import equilibra.ui.styles.UIStyles;
 
 public class criarDespesaVIEW extends javax.swing.JFrame {
 
     private final historicoFinanceiroVIEW telaFatura;
-    private final FaturaService faturaService = new FaturaService();
+    private final FaturaService faturaService = Servicos.fatura();
     private final DespesaFatura despesaEdicao;
 
     public criarDespesaVIEW(historicoFinanceiroVIEW telaFatura, DespesaFatura despesaEdicao) {
@@ -23,7 +26,7 @@ public class criarDespesaVIEW extends javax.swing.JFrame {
             lblSubtitulo.setText("Editar despesa");
             btnGerarDespesa.setText("Salvar");
             txtDescricao.setText(despesaEdicao.getDescricao());
-            txtValor.setText(String.valueOf(despesaEdicao.getValor()));
+            txtValor.setText(MoedaUtil.formatarParaCampo(despesaEdicao.getValor()));
             cmbCategoria.setSelectedItem(despesaEdicao.getCategoria());
             boolean parcelada = despesaEdicao.getParcelas() > 1;
             chkDespesaParcelada.setSelected(parcelada);
@@ -201,9 +204,9 @@ public class criarDespesaVIEW extends javax.swing.JFrame {
         String valorTexto = obterValor(txtValor, "Valor");
         String categoria = (String) cmbCategoria.getSelectedItem();
 
-        double valor;
+        BigDecimal valor;
         try {
-            valor = Double.parseDouble(valorTexto.replace(".", "").replace(",", "."));
+            valor = MoedaUtil.converter(valorTexto);
         } catch (NumberFormatException ex) {
             javax.swing.JOptionPane.showMessageDialog(this,
                     "Valor inválido.",

@@ -1,13 +1,13 @@
 package equilibra.model;
 
-import equilibra.util.MoedaUtil;
+import java.math.BigDecimal;
 
 public class Cartao {
 
     private int id;
     private String nome;
     private String tipo;
-    private double limite;
+    private BigDecimal limite = BigDecimal.ZERO;
     private int vencimentoFatura;
     private int melhorDiaCompra;
     private Carteira carteira;
@@ -15,7 +15,7 @@ public class Cartao {
     public Cartao() {
     }
 
-    public Cartao(String nome, String tipo, double limite, Carteira carteira) {
+    public Cartao(String nome, String tipo, BigDecimal limite, Carteira carteira) {
         this.nome = nome;
         this.tipo = tipo;
         this.limite = limite;
@@ -46,11 +46,11 @@ public class Cartao {
         this.tipo = tipo;
     }
 
-    public double getLimite() {
+    public BigDecimal getLimite() {
         return limite;
     }
 
-    public void setLimite(double limite) {
+    public void setLimite(BigDecimal limite) {
         this.limite = limite;
     }
 
@@ -76,9 +76,5 @@ public class Cartao {
 
     public void setMelhorDiaCompra(int melhorDiaCompra) {
         this.melhorDiaCompra = melhorDiaCompra;
-    }
-
-    public String getLimiteFormatado() {
-        return MoedaUtil.formatar(limite);
     }
 }

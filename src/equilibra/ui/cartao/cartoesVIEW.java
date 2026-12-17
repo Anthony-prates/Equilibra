@@ -1,8 +1,10 @@
 package equilibra.ui.cartao;
 
+import equilibra.util.MoedaUtil;
+import equilibra.config.Servicos;
 import equilibra.model.Cartao;
 import equilibra.service.CartaoService;
-import equilibra.session.SessaoUsuario;
+import equilibra.ui.SessaoUsuario;
 import equilibra.ui.carteira.carteiraVIEW;
 import equilibra.ui.fatura.historicoFinanceiroVIEW;
 import equilibra.ui.styles.UIStyles;
@@ -13,7 +15,7 @@ import javax.swing.table.DefaultTableModel;
 public class cartoesVIEW extends javax.swing.JFrame {
 
     private final carteiraVIEW telaCarteira;
-    private final CartaoService cartaoService = new CartaoService();
+    private final CartaoService cartaoService = Servicos.cartao();
     private DefaultTableModel modeloTabela;
     private List<Cartao> cartoes = new ArrayList<>();
 
@@ -32,7 +34,7 @@ public class cartoesVIEW extends javax.swing.JFrame {
             modeloTabela.addRow(new Object[]{
                 cartao.getNome(),
                 cartao.getTipo(),
-                cartao.getLimiteFormatado()
+                MoedaUtil.formatar(cartao.getLimite())
             });
         }
     }

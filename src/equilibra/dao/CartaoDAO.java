@@ -2,6 +2,7 @@ package equilibra.dao;
 
 import equilibra.model.Cartao;
 import equilibra.model.Carteira;
+import equilibra.repository.CartaoRepository;
 import equilibra.util.DatabaseConnection;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -11,13 +12,10 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CartaoDAO {
+public class CartaoDAO implements CartaoRepository {
 
+    @Override
     public void inserir(Cartao cartao) {
-        if (cartao.getCarteira() == null) {
-            return;
-        }
-
         String sql = "INSERT INTO cartao (nome, tipo, limite, vencimento_fatura, melhor_dia_compra, carteira_id) "
                 + "VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -25,7 +23,7 @@ public class CartaoDAO {
 
             stmt.setString(1, cartao.getNome());
             stmt.setString(2, cartao.getTipo());
-            stmt.setDouble(3, cartao.getLimite());
+            stmt.setBigDecimal(3, cartao.getLimite());
             stmt.setInt(4, cartao.getVencimentoFatura());
             stmt.setInt(5, cartao.getMelhorDiaCompra());
             stmt.setInt(6, cartao.getCarteira().getId());
@@ -41,13 +39,7 @@ public class CartaoDAO {
         }
     }
 
-    public List<Cartao> buscarPorCarteira(Carteira carteira) {
-        if (carteira == null) {
-            return new ArrayList<>();
-        }
-        return buscarPorCarteiraId(carteira.getId());
-    }
-
+    @Override
     public List<Cartao> buscarPorCarteiraId(int carteiraId) {
         String sql = "SELECT id, nome, tipo, limite, vencimento_fatura, melhor_dia_compra, carteira_id "
                 + "FROM cartao WHERE carteira_id = ? ORDER BY nome";
@@ -68,24 +60,7 @@ public class CartaoDAO {
         return cartoes;
     }
 
-    public Cartao buscarPorId(int id) {
-        String sql = "SELECT id, nome, tipo, limite, vencimento_fatura, melhor_dia_compra, carteira_id "
-                + "FROM cartao WHERE id = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, id);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return mapearCartao(rs);
-                }
-            }
-        } catch (SQLException ex) {
-            throw new RuntimeException("Erro ao buscar cartão.", ex);
-        }
-        return null;
-    }
-
+    @Override
     public void atualizar(Cartao cartao) {
         String sql = "UPDATE cartao SET nome = ?, tipo = ?, limite = ?, "
                 + "vencimento_fatura = ?, melhor_dia_compra = ? WHERE id = ?";
@@ -94,7 +69,7 @@ public class CartaoDAO {
 
             stmt.setString(1, cartao.getNome());
             stmt.setString(2, cartao.getTipo());
-            stmt.setDouble(3, cartao.getLimite());
+            stmt.setBigDecimal(3, cartao.getLimite());
             stmt.setInt(4, cartao.getVencimentoFatura());
             stmt.setInt(5, cartao.getMelhorDiaCompra());
             stmt.setInt(6, cartao.getId());
@@ -104,6 +79,7 @@ public class CartaoDAO {
         }
     }
 
+    @Override
     public void remover(int id) {
         String sql = "DELETE FROM cartao WHERE id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -121,7 +97,7 @@ public class CartaoDAO {
         cartao.setId(rs.getInt("id"));
         cartao.setNome(rs.getString("nome"));
         cartao.setTipo(rs.getString("tipo"));
-        cartao.setLimite(rs.getDouble("limite"));
+        cartao.setLimite(rs.getBigDecimal("limite"));
         cartao.setVencimentoFatura(rs.getInt("vencimento_fatura"));
         cartao.setMelhorDiaCompra(rs.getInt("melhor_dia_compra"));
 

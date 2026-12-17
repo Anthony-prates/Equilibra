@@ -1,36 +1,38 @@
 package equilibra.service;
 
-import equilibra.dao.CartaoDAO;
-import equilibra.dao.CarteiraDAO;
-import equilibra.dao.DespesaDAO;
 import equilibra.model.Cartao;
 import equilibra.model.Carteira;
-import equilibra.session.SessaoUsuario;
+import equilibra.model.Usuario;
+import equilibra.repository.CartaoRepository;
+import equilibra.repository.CarteiraRepository;
 import java.util.List;
 
 public class CarteiraService {
 
-    private final CarteiraDAO carteiraDAO = new CarteiraDAO();
-    private final CartaoDAO cartaoDAO = new CartaoDAO();
-    private final DespesaDAO despesaDAO = new DespesaDAO();
+    private final CarteiraRepository carteiraRepository;
+    private final CartaoRepository cartaoRepository;
+    private final CartaoService cartaoService;
 
-    public List<Carteira> listarDoUsuario() {
-        if (SessaoUsuario.getUsuarioLogado() == null) {
-            throw new IllegalStateException("Usuário não autenticado.");
-        }
-        return carteiraDAO.buscarPorUsuario(SessaoUsuario.getUsuarioLogado().getId());
+    public CarteiraService(CarteiraRepository carteiraRepository, CartaoRepository cartaoRepository,
+                           CartaoService cartaoService) {
+        this.carteiraRepository = carteiraRepository;
+        this.cartaoRepository = cartaoRepository;
+        this.cartaoService = cartaoService;
     }
 
-    public Carteira criar(String nome) {
+    public List<Carteira> listarDoUsuario(Usuario usuario) {
+        exigirUsuario(usuario);
+        return carteiraRepository.buscarPorUsuario(usuario.getId());
+    }
+
+    public Carteira criar(Usuario usuario, String nome) {
         if (nome == null || nome.trim().isEmpty()) {
             throw new IllegalArgumentException("Informe o nome da carteira.");
         }
-        if (SessaoUsuario.getUsuarioLogado() == null) {
-            throw new IllegalStateException("Usuário não autenticado.");
-        }
+        exigirUsuario(usuario);
 
-        Carteira carteira = new Carteira(nome.trim(), 0, SessaoUsuario.getUsuarioLogado());
-        carteiraDAO.inserir(carteira);
+        Carteira carteira = new Carteira(nome.trim(), usuario);
+        carteiraRepository.inserir(carteira);
         return carteira;
     }
 
@@ -39,15 +41,19 @@ public class CarteiraService {
             throw new IllegalArgumentException("Informe o nome da carteira.");
         }
         carteira.setNome(carteira.getNome().trim());
-        carteiraDAO.atualizar(carteira);
+        carteiraRepository.atualizar(carteira);
     }
 
     public void remover(int id) {
-        List<Cartao> cartoes = cartaoDAO.buscarPorCarteiraId(id);
-        for (Cartao cartao : cartoes) {
-            despesaDAO.removerPorCartao(cartao.getId());
-            cartaoDAO.remover(cartao.getId());
+        for (Cartao cartao : cartaoRepository.buscarPorCarteiraId(id)) {
+            cartaoService.remover(cartao.getId());
         }
-        carteiraDAO.remover(id);
+        carteiraRepository.remover(id);
+    }
+
+    private void exigirUsuario(Usuario usuario) {
+        if (usuario == null) {
+            throw new IllegalStateException("Usuário não autenticado.");
+        }
     }
 }

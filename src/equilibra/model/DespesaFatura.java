@@ -1,22 +1,23 @@
-package equilibra.model.dto;
+package equilibra.model;
 
-import equilibra.util.MoedaUtil;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 public class DespesaFatura {
 
     private int id;
     private String descricao;
-    private double valor;
-    private double valorParcela;
-    private int parcelas;
+    private BigDecimal valor = BigDecimal.ZERO;
+    private BigDecimal valorParcela = BigDecimal.ZERO;
+    private int parcelas = 1;
     private String categoria;
-    private String data;
+    private LocalDate data;
 
     public DespesaFatura() {
     }
 
-    public DespesaFatura(String descricao, double valor, double valorParcela, int parcelas,
-                         String categoria, String data) {
+    public DespesaFatura(String descricao, BigDecimal valor, BigDecimal valorParcela, int parcelas,
+                         String categoria, LocalDate data) {
         this.descricao = descricao;
         this.valor = valor;
         this.valorParcela = valorParcela;
@@ -41,19 +42,19 @@ public class DespesaFatura {
         this.descricao = descricao;
     }
 
-    public double getValor() {
+    public BigDecimal getValor() {
         return valor;
     }
 
-    public void setValor(double valor) {
+    public void setValor(BigDecimal valor) {
         this.valor = valor;
     }
 
-    public double getValorParcela() {
+    public BigDecimal getValorParcela() {
         return valorParcela;
     }
 
-    public void setValorParcela(double valorParcela) {
+    public void setValorParcela(BigDecimal valorParcela) {
         this.valorParcela = valorParcela;
     }
 
@@ -73,19 +74,11 @@ public class DespesaFatura {
         this.categoria = categoria;
     }
 
-    public String getData() {
+    public LocalDate getData() {
         return data;
     }
 
-    public void setData(String data) {
+    public void setData(LocalDate data) {
         this.data = data;
-    }
-
-    public String getValorFormatado() {
-        return MoedaUtil.formatar(valor);
-    }
-
-    public String getValorParcelaFormatado() {
-        return MoedaUtil.formatar(valorParcela);
     }
 }
