@@ -4,15 +4,13 @@ public class Carteira {
 
     private int id;
     private String nome;
-    private double saldo;
     private Usuario usuario;
 
     public Carteira() {
     }
 
-    public Carteira(String nome, double saldo, Usuario usuario) {
+    public Carteira(String nome, Usuario usuario) {
         this.nome = nome;
-        this.saldo = saldo;
         this.usuario = usuario;
     }
 
@@ -30,14 +28,6 @@ public class Carteira {
 
     public void setNome(String nome) {
         this.nome = nome;
-    }
-
-    public double getSaldo() {
-        return saldo;
-    }
-
-    public void setSaldo(double saldo) {
-        this.saldo = saldo;
     }
 
     public Usuario getUsuario() {

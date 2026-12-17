@@ -29,7 +29,7 @@ public class CarteiraService {
             throw new IllegalStateException("Usuário não autenticado.");
         }
 
-        Carteira carteira = new Carteira(nome.trim(), 0, SessaoUsuario.getUsuarioLogado());
+        Carteira carteira = new Carteira(nome.trim(), SessaoUsuario.getUsuarioLogado());
         carteiraDAO.inserir(carteira);
         return carteira;
     }
