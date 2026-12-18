@@ -1,125 +1,109 @@
-# Equilibra
+# Equilibra - API
 
-## Status do projeto
+API REST do Equilibra, o sistema de controle financeiro pessoal (carteiras, cartões e despesas de fatura). Ela nasceu como aplicação desktop em Java Swing e, no Projeto Integrador, virou um projeto Java Web com Spring Boot. As regras de negócio continuam as mesmas; só a tela saiu daqui.
 
-**Em desenvolvimento**
-
-O Equilibra está em evolução contínua no âmbito do Projeto Integrador (PI), com funcionalidades de gestão financeira pessoal já implementadas e integração com banco de dados MySQL.
+O front-end fica em outro repositório, o `Equilibra-app` (HTML, CSS e JavaScript), e consome esta API. Para usar o sistema, os dois precisam estar rodando ao mesmo tempo.
 
 ---
 
-## Tecnologias aplicadas
+## Tecnologias
 
-| Tecnologia | Aplicação no projeto |
-|------------|----------------------|
-| **Java** | Linguagem principal da aplicação desktop |
-| **Java Swing** | Interface gráfica (telas de login, carteiras, cartões e faturas) |
-| **MySQL** | Banco de dados relacional para persistência dos dados |
-| **JDBC** | Conexão e execução de consultas SQL a partir do Java |
-| **SQL** | Modelagem e manipulação das tabelas (`schema.sql`, `seed.sql`) |
-| **NetBeans** | Ambiente de desenvolvimento e construção do projeto |
-| **POO** | Organização em camadas: model, DAO, service e UI |
+| Tecnologia | Uso |
+|---|---|
+| Java 21 + Spring Boot 3.5 (Spring MVC) | API REST |
+| Spring JDBC (`JdbcTemplate`) | acesso ao banco, nos DAOs |
+| MySQL 8.4 (via Docker) | persistência dos dados |
+| Maven | build e dependências (abre direto no NetBeans) |
+| JUnit 5, MockMvc e H2 | testes automatizados |
 
----
-
-## Time de desenvolvedores
-
-- Anthony Prates
-
----
-
-## Objetivo do software
-
-O **Equilibra** é um sistema de controle financeiro pessoal voltado ao gerenciamento de gastos com cartão de crédito. O software permite que o usuário organize suas finanças em **carteiras**, cadastre **cartões** com limite e datas de fatura, e registre **despesas** vinculadas a cada cartão.
-
-O objetivo é oferecer uma visão clara do limite utilizado, do limite disponível e do histórico de despesas, auxiliando o usuário no planejamento e no acompanhamento de seus gastos mensais.
-
----
-
-## Funcionalidades do sistema
-
-### Autenticação e usuário
-
-- Cadastro de usuário (nome, e-mail e senha)
-- Login com nome ou e-mail
-- Armazenamento de senha com criptografia (hash SHA-256 + salt)
-
-### Carteiras
-
-- Listar carteiras do usuário logado
-- Criar nova carteira
-- Editar nome da carteira
-- Excluir carteira (com remoção em cascata de cartões e despesas vinculados)
-- Navegar para a gestão de cartões
-
-### Cartões
-
-- Listar cartões de uma carteira
-- Cadastrar cartão (nome, tipo, limite, vencimento da fatura e melhor dia de compra)
-- Editar dados do cartão
-- Excluir cartão (com remoção das despesas vinculadas)
-- Acessar o histórico financeiro (fatura) do cartão
-
-### Despesas (fatura do cartão)
-
-- Listar despesas do cartão selecionado
-- Registrar despesa (descrição, valor, categoria e parcelamento)
-- Editar despesa existente
-- Excluir despesa
-- Buscar despesas por descrição ou categoria
-- Exibir resumo de limite total, limite utilizado e limite disponível
-
-### Persistência de dados
-
-- Conexão com banco MySQL via arquivo de configuração (`config/database.properties`)
-- Operações CRUD persistidas no banco de dados
-- Script de criação das tabelas (`sql/schema.sql`)
-- Script de dados iniciais para testes (`sql/seed.sql`)
-
----
-
-## Estrutura do projeto
+## Estrutura
 
 ```
-Equilibra-App/
-├── config/          # Configuração de conexão com o banco
-├── docs/            # Documento do projeto desktop e relatório da Etapa 6
-├── lib/             # Driver JDBC (MySQL Connector)
-├── sql/             # Scripts de banco (schema e seed)
-├── src/equilibra/
-│   ├── config/      # Raiz de composição (Servicos): monta DAOs e serviços
-│   ├── dao/         # Implementações JDBC dos repositórios
-│   ├── model/       # Entidades (Usuario, Carteira, Cartao, DespesaFatura)
-│   ├── repository/  # Interfaces de acesso a dados
-│   ├── service/     # Casos de uso (Auth, Carteira, Cartao, Fatura)
-│   │   ├── calculo/    # Cálculo de fatura, parcela e limite
-│   │   └── validacao/  # Validação de despesa e cartão
-│   ├── testes/      # Testes das regras de negócio (executados via main)
-│   ├── ui/          # Telas Swing e estado da sessão (SessaoUsuario)
-│   └── util/        # Utilitários (conexão, senha, formatação de moeda)
-└── nbproject/       # Configurações do NetBeans
+sql/                     schema.sql (tabelas) e seed.sql (dados de teste)
+docker-compose.yml       MySQL pronto para uso
+docs/                    documentos das etapas anteriores e bugtracking
+src/main/java/equilibra/
+  EquilibraApplication   ponto de partida do Spring Boot
+  web/                   camada web: controllers, DTOs, login por token, tratamento de erros, CORS
+  service/               regras de negócio (Auth, Carteira, Cartao, Fatura)
+    calculo/ validacao/  cálculo de parcela e limite; validação de despesa e cartão
+  repository/            interfaces de acesso a dados
+  dao/                   implementação JDBC das interfaces
+  model/                 Usuario, Carteira, Cartao, DespesaFatura
+  util/                  senha (SHA-256 + salt) e moeda
+src/test/java/equilibra/ testes (regras, validações e API ponta a ponta)
 ```
 
-As camadas `model`, `repository`, `service`, `config` e `util` não dependem do Swing. A interface depende
-dos serviços, e os serviços dependem apenas das interfaces de `repository`.
-
----
+A camada `web` depende de `service`, que depende só das interfaces de `repository`. Os `dao` implementam essas interfaces, por isso as regras de negócio podem ser testadas sem banco.
 
 ## Como executar
 
-1. Crie o banco executando `sql/schema.sql` no MySQL (DBeaver ou cliente similar).
-2. Popule dados de teste com `sql/seed.sql` (opcional).
-3. Configure `config/database.properties` com URL, usuário e senha do MySQL.
-4. Abra o projeto no NetBeans e execute a classe `equilibra.Main`.
+1. Suba o banco (cria as tabelas e os dados de teste na primeira vez):
 
-### Executar os testes (sem banco de dados)
+   ```
+   docker compose up -d
+   ```
 
-Os testes das regras de negócio usam repositórios em memória. No NetBeans, informe `--testes` em
-*Propriedades do projeto > Executar > Argumentos* e execute `equilibra.Main`, ou, pelo terminal:
+2. Rode a API:
+
+   ```
+   mvn spring-boot:run
+   ```
+
+   Ela fica em `http://localhost:8080`. No NetBeans, abra a pasta como projeto Maven e execute `EquilibraApplication`.
+
+3. Rode o front-end (veja o README do `Equilibra-app`) e acesse `http://localhost:8000`.
+
+Usuário de teste: `admin@equilibra.com` / `123456`.
+
+Para zerar o banco e voltar aos dados iniciais: `docker compose down -v && docker compose up -d`.
+
+### Configuração
+
+Tudo tem valor padrão para rodar local. Para mudar, use variáveis de ambiente:
+
+| Variável | Padrão |
+|---|---|
+| `DB_URL` | `jdbc:mysql://localhost:3306/equilibra?...` |
+| `DB_USER` / `DB_PASSWORD` | `equilibra` / `equilibra` |
+| `PORT` | `8080` |
+| `CORS_ORIGENS` | `http://localhost:*,http://127.0.0.1:*` |
+
+## Testes
 
 ```
-javac -encoding UTF-8 -d build/classes -cp lib/mysql-connector-java-8.0.21.jar $(find src -name '*.java')
-java -cp build/classes:lib/mysql-connector-java-8.0.21.jar equilibra.Main --testes
+mvn test
 ```
 
-**Usuário de teste (seed):** `admin@equilibra.com` / `123456`
+Os testes não precisam de MySQL: as regras de negócio usam repositórios em memória e os testes da API usam o H2 (banco em memória).
+
+| Tipo | Onde | O que cobre |
+|---|---|---|
+| Unitários | `util`, `service/calculo`, `service/validacao` | parcela, limite, moeda, validação de despesa e cartão |
+| Regras de negócio | `service/RegrasNegocioTest` | limite, ordenação, busca, exclusão em cascata, cadastro e login |
+| API | `web/ApiIntegracaoTest` | login por token, validações, acesso a dados de outro usuário e fluxo completo |
+
+## Endpoints
+
+Todas as rotas, menos as duas primeiras, exigem o cabeçalho `Authorization: Bearer <token>`. Os erros voltam como `{"mensagem": "..."}`.
+
+| Método e rota | O que faz |
+|---|---|
+| `POST /api/auth/login` | entra com nome ou e-mail e senha; devolve o token |
+| `POST /api/auth/cadastro` | cria um usuário |
+| `GET /api/auth/me`, `POST /api/auth/logout` | usuário logado; encerra a sessão |
+| `GET, POST /api/carteiras` | lista e cria carteiras |
+| `GET, PUT, DELETE /api/carteiras/{id}` | consulta, renomeia e exclui (com cartões e despesas) |
+| `GET, POST /api/carteiras/{id}/cartoes` | lista e cria cartões da carteira |
+| `GET, PUT, DELETE /api/cartoes/{id}` | consulta, edita e exclui (com as despesas) |
+| `GET, POST /api/cartoes/{id}/despesas` | lista (com `?busca=`) e registra despesas |
+| `GET /api/cartoes/{id}/resumo` | limite, utilizado, disponível e percentual |
+| `GET, PUT, DELETE /api/despesas/{id}` | consulta, edita e exclui |
+
+Códigos usados: `200`, `201` (criado), `204` (sem corpo), `400` (dado inválido), `401` (sem login ou sessão expirada), `404` (não existe ou é de outro usuário), `500` (erro interno).
+
+O token fica na memória da API: ao reiniciá-la, é preciso entrar de novo.
+
+## Bugtracking
+
+Os defeitos encontrados nos testes e como foram corrigidos estão em `docs/bugtracking.md`.
