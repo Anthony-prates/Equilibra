@@ -1,4 +1,4 @@
-config/database.properties
-build/
+target/
 nbproject/private/
 .cursor/
+.env
