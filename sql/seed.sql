@@ -1,3 +1,4 @@
+SET NAMES utf8mb4;
 USE equilibra;
 
 INSERT INTO usuario (nome, email, senha) VALUES
